@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SiapBOSku - Pembukuan &amp; Pelaporan BOSP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- PDF.js untuk membaca & menampilkan pratinjau file BKU PDF format ARKAS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
+  <style>
+    /* ===== BLOK: VARIABEL_DAN_DASAR ===== */
+    :root {
+      --primary: #006D6F;
+      --primary-dark: #004E50;
+      --primary-hover: #00585A;
+      --primary-soft: #E6F3F3;
+      --accent-orange: #F5A65B;
+      --accent-orange-hover: #E89444;
+      --accent-orange-soft: #FFF4E8;
+      --bg: #F3F6F9;
+      --surface: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --accent: #0D9488;
+      --sukses: #16A34A;
+      --sukses-bg: #DCFCE7;
+      --peringatan: #D97706;
+      --peringatan-bg: #FEF3C7;
+      --bahaya: #DC2626;
+      --bahaya-bg: #FEE2E2;
+      --radius: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --lebar-sidebar: 256px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      font-size: 13.5px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .disembunyikan { display: none !important; }
+    .angka { font-variant-numeric: tabular-nums; }
+    .teks-kanan { text-align: right; }
+    .teks-tengah { text-align: center; }
+    .teks-redup { color: var(--text-muted); font-size: 12px; }
+    .tebal { font-weight: 700; }
+
+    /* ===== BLOK: ICON ===== */
+    .ikon { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .ikon-sm { width: 15px; height: 15px; }
+    .ikon-intip { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    /* ===== BLOK: LOGIN ===== */
+    .halaman-login {
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      background: var(--bg);
+    }
+    .login-kiri {
+      flex: 1;
+      background: linear-gradient(145deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #FFFFFF;
+      padding: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .login-merek {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+    .login-tagline {
+      font-size: 16px;
+      opacity: 0.92;
+      max-width: 440px;
+      margin-bottom: 28px;
+    }
+    .login-poin { list-style: none; display: flex; flex-direction: column; gap: 12px; max-width: 420px; }
+    .login-poin li { display: flex; align-items: center; gap: 10px; font-size: 14px; opacity: 0.95; }
+    .login-kanan {
+      width: 440px;
+      background: var(--surface);
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-left: 1px solid var(--border);
+    }
+    .login-judul { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .login-sub { color: var(--text-muted); margin-bottom: 24px; }
+
+    /* ===== BLOK: FORM_DAN_TOMBOL ===== */
+    .grup-form { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .label-form { font-size: 13px; font-weight: 600; color: var(--text-main); }
+    .input-teks, .select-opsi, .textarea-teks {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .textarea-teks { min-height: 96px; resize: vertical; }
+    .input-teks:focus, .select-opsi:focus, .textarea-teks:focus { border-color: var(--primary); }
+    .wadah-input-password { position: relative; display: flex; align-items: center; }
+    .wadah-input-password .input-teks { padding-right: 42px; }
+    .btn-intip-password {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tombol {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .tombol:disabled { opacity: 0.6; cursor: not-allowed; }
+    .tombol-utama { background: var(--primary); color: #FFFFFF; }
+    .tombol-utama:hover:not(:disabled) { background: var(--primary-hover); }
+    .tombol-sekunder { background: var(--surface); color: var(--text-main); border-color: var(--border); }
+    .tombol-sekunder:hover:not(:disabled) { background: var(--bg); }
+    .tombol-bahaya { background: var(--bahaya-bg); color: var(--bahaya); border-color: #FECACA; }
+    .tombol-kecil { min-height: 30px; padding: 4px 10px; font-size: 12px; }
+    .tombol-penuh { width: 100%; }
+    .tombol-pill { border-radius: 999px; }
+    .grid-form-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    /* ===== BLOK: LAYOUT ===== */
+    .halaman-utama { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--lebar-sidebar);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 30;
+    }
+    .sidebar-kepala {
+      height: 68px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 19px;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+    .logo-kotak {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary-dark);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-merek-teks span { color: var(--primary); }
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sidebar-nav::-webkit-scrollbar { width: 5px; }
+    .sidebar-nav::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    .sidebar-grup-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #94A3B8;
+      text-transform: uppercase;
+      padding: 14px 12px 6px;
+      margin-top: 4px;
+    }
+    .sidebar-divider {
+      height: 1px;
+      background: #EDF2F7;
+      margin: 8px 12px 2px;
+    }
+    .item-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: #334155;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .item-nav-kiri {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+    .item-nav-teks {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .item-nav:hover { background: var(--bg); color: var(--text-main); }
+    .item-nav.aktif {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 109, 111, 0.22);
+    }
+    .item-nav.aktif .nav-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+    .sidebar-bawah {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #FAFCFD;
+      flex-shrink: 0;
+    }
+    .info-sekolah-sidebar { font-size: 12px; padding: 0 2px 2px; }
+    .info-sekolah-nama { font-weight: 700; color: var(--text-main); }
+
+    .bilah-atas-hp { display: none; }
+    .tab-bar-hp { display: none; }
+
+    .area-utama {
+      flex: 1;
+      margin-left: var(--lebar-sidebar);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .bilah-atas-desktop {
+      height: 68px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-kiri { display: flex; align-items: center; gap: 18px; flex: 1; min-width: 0; }
+    .topbar-judul-halaman { font-size: 18px; font-weight: 700; color: var(--text-main); white-space: nowrap; }
+    .cari-global-wadah { flex: 1; max-width: 340px; position: relative; display: flex; align-items: center; }
+    .cari-global-ikon { position: absolute; left: 14px; color: #94A3B8; pointer-events: none; }
+    .cari-global-wadah .input-teks {
+      padding-left: 38px;
+      border-radius: 999px;
+      background: #F4F7F9;
+      border-color: #E2E8F0;
+      min-height: 38px;
+    }
+    .aksi-atas { display: flex; align-items: center; gap: 10px; }
+    .pill-kode-pener {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pilih-tahun-pill {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .profil-topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 6px;
+      border-left: 1px solid var(--border);
+    }
+    .avatar-topbar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    .profil-topbar-info { line-height: 1.25; }
+    .profil-topbar-nama { font-size: 12.5px; font-weight: 700; color: var(--text-main); }
+    .profil-topbar-role { font-size: 11px; color: var(--text-muted); }
+
+    .area-konten { padding: 20px 24px 28px; max-width: 1380px; width: 100%; margin: 0 auto; }
+
+    .kepala-halaman {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .judul-halaman { font-size: 20px; font-weight: 700; }
+    .sub-halaman { font-size: 13px; color: var(--text-muted); }
+
+    /* ===== BLOK: KARTU_DAN_GRID_BERANDA ===== */
+    .kartu {
+      background: var(--surface);
+      border: 1px solid #E6ECF1;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .kartu-judul {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .link-halus {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .link-halus:hover { text-decoration: underline; }
+    .pill-info {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Bento Grid Beranda */
+    .bento-beranda {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 0.95fr;
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: start;
+    }
+    .kolom-kiri-tengah {
+      grid-column: 1 / 3;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+    }
+    .kolom-kanan {
+      grid-column: 3 / 4;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Hero Card Teal */
+    .kartu-hero-teal {
+      background: linear-gradient(145deg, #005C5E 0%, #007A7C 100%);
+      color: #FFFFFF;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 256px;
+      padding: 20px;
+    }
+    .hero-atas { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .hero-label { font-size: 13px; font-weight: 500; opacity: 0.9; }
+    .btn-oranye-pill {
+      background: var(--accent-orange);
+      color: #0F172A;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-oranye-pill:hover { background: var(--accent-orange-hover); }
+    .hero-nominal-baris { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .hero-nominal { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+    .hero-badge-persen {
+      background: rgba(255, 255, 255, 0.16);
+      color: #A7F3D0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .hero-sub { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+    .hero-komposisi {
+      margin-top: 18px;
+      background: rgba(0, 44, 46, 0.35);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+    .hero-komposisi-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+    .hero-komposisi-header button { background: none; border: none; color: #FFFFFF; font-size: 11.5px; font-weight: 600; cursor: pointer; opacity: 0.9; }
+    .progress-bar-wadah {
+      height: 7px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 12px;
+    }
+    .progress-bar-isi-oranye { height: 100%; background: var(--accent-orange); border-radius: 999px; }
+    .hero-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .hero-mini-label { font-size: 11px; opacity: 0.78; }
+    .hero-mini-val { font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+
+    /* Kartu Realisasi Belanja */
+    .kartu-realisasi { min-height: 256px; display: flex; flex-direction: column; }
+    .grid-bar-realisasi {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      align-items: end;
+      padding-top: 12px;
+    }
+    .kolom-bar { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+    .kolom-bar-label { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+    .kolom-bar-nilai { font-size: 11.5px; font-weight: 700; color: var(--text-main); }
+    .bar-blok {
+      width: 100%;
+      height: 54px;
+      border-radius: 10px;
+      background: var(--primary);
+      position: relative;
+      margin-top: 6px;
+      transition: height 250ms ease;
+    }
+    .bar-blok::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+    }
+    .bar-blok.bergaris {
+      background: repeating-linear-gradient(-45deg, #007B7D, #007B7D 5px, #66B2B2 5px, #66B2B2 9px);
+    }
+
+    /* Kartu Aktivitas BKU Harian */
+    .kartu-aktivitas {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+    }
+    .akt-nilai { font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 4px; }
+    .akt-sub { font-size: 11.5px; color: var(--text-muted); }
+    .mini-grafik-bar { display: flex; align-items: flex-end; gap: 5px; height: 52px; }
+    .mini-bar-oranye { width: 8px; border-radius: 999px; background: #F5C396; min-height: 10px; }
+    .mini-bar-oranye.tinggi { background: var(--accent-orange); }
+
+    /* Kartu Ringkasan Kas & Validasi */
+    .val-hero { display: flex; align-items: baseline; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .val-angka-besar { font-size: 26px; font-weight: 800; color: var(--text-main); }
+    .val-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .val-sub-kotak {
+      background: #F4F7F9;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .val-sub-atas { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .val-sub-utama-teal { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .val-sub-utama-oranye { font-size: 22px; font-weight: 800; color: var(--accent-orange); }
+    .val-sub-bawah { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); border-top: 1px solid #E2E8F0; padding-top: 6px; }
+    .val-sub-bawah b { display: block; color: var(--text-main); font-size: 11.5px; }
+
+    /* Kartu Dokumen Siap Cetak */
+    .kartu-dokumen { display: flex; flex-direction: column; gap: 10px; }
+    .dok-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .dok-toggle { display: inline-flex; background: #F1F5F9; padding: 3px; border-radius: 999px; }
+    .dok-toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .dok-toggle-btn.aktif { background: var(--primary); color: #FFFFFF; }
+    .dok-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #F4F7F9;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 150ms ease;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+    }
+    .dok-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .dok-item.aktif-teal { background: var(--primary); color: #FFFFFF; }
+    .dok-item.aktif-teal .dok-ikon { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
+    .dok-item.aktif-teal .dok-sub, .dok-item.aktif-teal .dok-kanan { color: rgba(255, 255, 255, 0.9); }
+    .dok-kiri { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .dok-ikon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #E6F3F3;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .dok-nama { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 155px; }
+    .dok-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 155px; }
+    .dok-kanan { font-size: 11.5px; font-weight: 700; color: var(--text-main); white-space: nowrap; }
+
+    /* Grid Umum */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kartu-kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+    .kartu-kpi-nilai { font-size: 20px; font-weight: 700; color: var(--text-main); }
+    .kartu-kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .baris-ringkas { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .baris-ringkas:last-child { border-bottom: none; }
+
+    /* ===== BLOK: UPLOAD_BKU_PDF_ARKAS ===== */
+    .bku-mode-kartu {
+      background: var(--surface);
+      border: 1px solid #E6ECF1;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .bku-mode-baris { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+    .bku-segmented { display: inline-flex; background: #F1F5F9; padding: 4px; border-radius: 10px; gap: 4px; flex-wrap: wrap; }
+    .bku-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .bku-seg-btn.aktif { background: #FFFFFF; color: var(--primary); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); }
+    .bku-aksi-kanan { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-kuning-soft {
+      background: #FEF9E7;
+      color: #B7791F;
+      border: 1px solid #F6E05E;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-kuning-soft:hover { background: #FDF2C4; }
+    .bku-auto-check { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12.5px; color: #475569; cursor: pointer; user-select: none; }
+    .bku-auto-check input { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; }
+    .bku-grid-utama { display: grid; grid-template-columns: 1fr 1.05fr; gap: 16px; margin-bottom: 16px; align-items: stretch; }
+    .bku-kolom-kiri { display: flex; flex-direction: column; gap: 16px; }
+    .bku-dropzone {
+      background: var(--surface);
+      border: 2px dashed #CBD5E1;
+      border-radius: var(--radius);
+      padding: 36px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 150ms ease;
+      cursor: pointer;
+    }
+    .bku-dropzone:hover, .bku-dropzone.dragover { border-color: var(--primary); background: var(--primary-soft); }
+    .bku-dropzone-ikon { width: 48px; height: 48px; border-radius: 12px; background: #EBF5F5; color: var(--primary); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+    .bku-dropzone h3 { font-size: 16px; font-weight: 700; color: var(--text-main); }
+    .bku-dropzone p { font-size: 12.5px; color: var(--text-muted); max-width: 360px; }
+    .btn-pilih-pdf { margin-top: 8px; background: #0B2D39; color: #FFFFFF; border: none; border-radius: 8px; padding: 10px 20px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-pilih-pdf:hover { background: #134252; }
+    .bku-daftar-file { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .bku-item-file { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #F8FAFC; cursor: pointer; transition: all 150ms ease; }
+    .bku-item-file:hover { border-color: var(--primary); }
+    .bku-item-file.aktif { border-color: var(--primary); background: var(--primary-soft); }
+    .bku-item-file-nama { font-size: 13px; font-weight: 600; color: var(--text-main); word-break: break-all; }
+    .bku-item-file-info { font-size: 11.5px; color: var(--text-muted); }
+    .bku-preview-panel { background: var(--surface); border: 1px solid #E6ECF1; border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; min-height: 430px; box-shadow: var(--shadow); }
+    .bku-preview-area { flex: 1; margin-top: 12px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; overflow: auto; max-height: 520px; }
+    .bku-preview-kosong { text-align: center; color: var(--text-muted); font-size: 13px; max-width: 280px; }
+    #bku-pdf-canvas { max-width: 100%; height: auto; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); background: #FFFFFF; border-radius: 4px; }
+    .bku-nav-halaman { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+
+    /* ===== BLOK: TABEL_DAN_BADGE ===== */
+    .bilah-alat { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .bilah-alat .input-teks { max-width: 280px; }
+    .bilah-alat .select-opsi { max-width: 180px; }
+    .pembungkus-tabel { overflow-x: auto; width: 100%; }
+    .tabel { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tabel th, .tabel td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .tabel th { background: #F8FAFC; color: var(--text-muted); font-weight: 600; font-size: 12px; white-space: nowrap; }
+    .tabel tbody tr:hover { background: #F1F5F9; }
+    .tabel-kosong { text-align: center !important; color: var(--text-muted); padding: 28px 12px !important; }
+    .aksi-baris { display: flex; gap: 6px; white-space: nowrap; }
+
+    .badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-sukses { background: var(--sukses-bg); color: var(--sukses); }
+    .badge-peringatan { background: var(--peringatan-bg); color: var(--peringatan); }
+    .badge-bahaya { background: var(--bahaya-bg); color: var(--bahaya); }
+    .badge-netral { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+    .badge-primer { background: var(--primary-soft); color: var(--primary); }
+
+    .tab-grup { display: inline-flex; gap: 4px; background: #F1F5F9; padding: 3px; border-radius: 999px; }
+    .tab-tombol { border: none; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+    .tab-tombol.aktif { background: var(--primary); color: #FFFFFF; }
+
+    /* Placeholder Dokumen Grid */
+    .grid-modul-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kotak-kosong-modul {
+      text-align: center;
+      padding: 40px 20px;
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 12px;
+      background: #F8FAFC;
+      color: var(--text-muted);
+    }
+    .kotak-kosong-modul h3 { color: var(--text-main); font-size: 15px; margin: 10px 0 6px; }
+
+    /* ===== BLOK: MODAL_DAN_TOAST ===== */
+    .latar-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .kotak-modal { background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15); }
+    .modal-kepala { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .modal-isi { padding: 18px; overflow-y: auto; flex: 1; }
+    .modal-kaki { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface); }
+    .btn-tutup { background: transparent; border: none; font-size: 20px; color: var(--text-muted); cursor: pointer; line-height: 1; padding: 4px; }
+
+    .wadah-toast { position: fixed; bottom: 20px; right: 20px; z-index: 80; display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
+    .toast { padding: 10px 14px; border-radius: var(--radius-sm); color: #FFFFFF; font-size: 13px; font-weight: 600; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18); }
+    .toast-sukses { background: var(--sukses); }
+    .toast-error { background: var(--bahaya); }
+    .toast-info { background: var(--text-main); }
+
+    .kop-cetak { display: none; }
+    .ttd-cetak { display: none; }
+
+    /* ===== BLOK: PRINT ===== */
+    @media print {
+      .sidebar, .bilah-atas-desktop, .bilah-atas-hp, .tab-bar-hp, .tanpa-cetak, .wadah-toast, .latar-modal { display: none !important; }
+      .area-utama { margin-left: 0 !important; }
+      .area-konten { padding: 0 !important; max-width: none !important; }
+      .kartu { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      .kop-cetak { display: block; text-align: center; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 14px; }
+      .ttd-cetak { display: flex; justify-content: space-between; margin-top: 28px; page-break-inside: avoid; }
+      body { background: #FFFFFF; font-size: 11px; }
+      .tabel th, .tabel td { border: 1px solid #333; padding: 5px 6px; font-size: 10px; }
+    }
+
+    /* ===== BLOK: TABLET ===== */
+    @media (max-width: 1180px) {
+      .bento-beranda { grid-template-columns: 1fr; }
+      .kolom-kiri-tengah { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kolom-kanan { grid-column: 1 / -1; }
+      .pill-kode-pener, .topbar-judul-halaman { display: none; }
+    }
+    @media (max-width: 992px) {
+      .bku-grid-utama, .grid-modul-info { grid-template-columns: 1fr; }
+    }
+
+    /* ===== BLOK: RESPONSIF_HP ===== */
+    @media (max-width: 768px) {
+      .halaman-login { flex-direction: column; }
+      .login-kiri { padding: 24px 20px; }
+      .login-kanan { width: 100%; border-left: none; padding: 24px 20px; }
+
+      .sidebar, .bilah-atas-desktop { display: none !important; }
+      .area-utama { margin-left: 0; }
+      .bilah-atas-hp {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        height: 56px;
+        padding: 0 12px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        z-index: 30;
+      }
+      .bilah-atas-hp-merek { font-weight: 800; color: var(--primary); font-size: 17px; }
+      .bilah-atas-hp-aksi { display: flex; align-items: center; gap: 6px; }
+
+      .area-konten { padding: 14px 12px calc(80px + env(safe-area-inset-bottom)); }
+      .kepala-halaman { flex-direction: column; align-items: stretch; }
+      .kepala-halaman .tombol { width: 100%; }
+
+      .kolom-kiri-tengah { grid-template-columns: 1fr; }
+      .grid-2, .grid-3, .grid-form-2, .val-grid-2 { grid-template-columns: 1fr; }
+
+      .bilah-alat .input-teks, .bilah-alat .select-opsi { max-width: none; width: 100%; }
+      .input-teks, .select-opsi, .textarea-teks { font-size: 16px; min-height: 44px; }
+      .tombol { min-height: 44px; }
+
+      .tabel thead { display: none; }
+      .tabel, .tabel tbody, .tabel tr, .tabel td { display: block; width: 100%; }
+      .tabel tr { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 12px; background: var(--surface); }
+      .tabel td { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border); text-align: right; }
+      .tabel td:last-child { border-bottom: none; }
+      .tabel td::before { content: attr(data-label); font-weight: 600; color: var(--text-muted); text-align: left; flex-shrink: 0; }
+      .tabel td.aksi-baris { display: flex; gap: 8px; }
+      .tabel td.aksi-baris::before { display: none; }
+      .tabel td.aksi-baris .tombol { flex: 1; }
+      .tabel td.tabel-kosong { display: block; text-align: center !important; }
+      .tabel td.tabel-kosong::before { display: none; }
+
+      .tab-bar-hp {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: calc(64px + env(safe-area-inset-bottom));
+        padding-bottom: env(safe-area-inset-bottom);
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        z-index: 40;
+      }
+      .tab-hp-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: transparent; color: var(--text-muted); font-size: 11px; font-weight: 600; min-height: 44px; cursor: pointer; }
+      .tab-hp-item.aktif { color: var(--primary); }
+
+      .latar-modal { padding: 0; }
+      .kotak-modal { width: 100%; height: 100%; max-width: none; max-height: none; border-radius: 0; }
+      .modal-kaki { position: sticky; bottom: 0; }
+      .modal-kaki .tombol { flex: 1; }
+
+      .wadah-toast { left: 16px; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); max-width: calc(100% - 32px); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sprite SVG Ikon Lengkap -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="disembunyikan" aria-hidden="true">
+    <defs>
+      <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="icon-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
+      <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+      <symbol id="icon-school" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+      <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+      <symbol id="icon-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+      <symbol id="icon-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+      <symbol id="icon-chart" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+      <symbol id="icon-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+      <symbol id="icon-print" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+      <symbol id="icon-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+      <symbol id="icon-bank" viewBox="0 0 24 24"><polygon points="12 2 2 7 22 7 12 2"/><line x1="4" y1="10" x2="4" y2="18"/><line x1="9" y1="10" x2="9" y2="18"/><line x1="15" y1="10" x2="15" y2="18"/><line x1="20" y1="10" x2="20" y2="18"/><line x1="2" y1="21" x2="22" y2="21"/></symbol>
+      <symbol id="icon-arrow-down-left" viewBox="0 0 24 24"><line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/></symbol>
+      <symbol id="icon-scale" viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="21"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></symbol>
+      <symbol id="icon-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></symbol>
+      <symbol id="icon-file-check" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></symbol>
+      <symbol id="icon-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="icon-calendar-check" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></symbol>
+      <symbol id="icon-clipboard" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="13" y2="15"/></symbol>
+      <symbol id="icon-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+      <symbol id="icon-shopping-bag" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+      <symbol id="icon-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+      <symbol id="icon-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+      <symbol id="icon-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+      <symbol id="icon-credit-card" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></symbol>
+      <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></symbol>
+      <symbol id="icon-megaphone" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+      <symbol id="icon-archive" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ===== BLOK: HALAMAN_LOGIN ===== -->
+  <section id="halaman-login" class="halaman-login">
+    <div class="login-kiri">
+      <div class="login-merek">
+        <div class="logo-kotak" style="background:rgba(255,255,255,0.18);width:42px;height:42px"><svg class="ikon" style="width:24px;height:24px"><use href="#icon-book"></use></svg></div>
+        <span>SiapBOSku</span>
+      </div>
+      <p class="login-tagline">Aplikasi Pembukuan, Validasi Transaksi, RKAS vs Realisasi, Bukti SPJ, dan Pelaporan Keuangan BOSP Sekolah.</p>
+      <ul class="login-poin">
+        <li><svg class="ikon ikon-sm"><use href="#icon-check"></use></svg><span>Rekap otomatis BKU, Pembantu Bank, Tunai, dan Pajak</span></li>
+        <li><svg class="ikon ikon-sm"><use href="#icon-check"></use></svg><span>Validasi transaksi dan pemantauan serapan RKAS</span></li>
+        <li><svg class="ikon ikon-sm"><use href="#icon-check"></use></svg><span>Lampiran SPJ lengkap siap cetak dan arsip laporan</span></li>
+      </ul>
+    </div>
+    <div class="login-kanan">
+      <h1 class="login-judul">Masuk ke SiapBOSku</h1>
+      <p class="login-sub">Gunakan akun Admin yang terdaftar di spreadsheet.</p>
+      <form id="form-login" onsubmit="handleLogin(event)">
+        <div class="grup-form">
+          <label class="label-form" for="input-username">Username</label>
+          <input type="text" id="input-username" class="input-teks" required autocomplete="username" maxlength="50">
+        </div>
+        <div class="grup-form">
+          <label class="label-form" for="input-password">Password</label>
+          <div class="wadah-input-password">
+            <input type="password" id="input-password" class="input-teks" required autocomplete="current-password" maxlength="100">
+            <button type="button" class="btn-intip-password" onclick="togglePassword('input-password', this)" title="Lihat password" aria-label="Lihat password">
+              <svg class="ikon-intip"><use href="#icon-eye"></use></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="btn-login" class="tombol tombol-utama tombol-penuh">Masuk</button>
+      </form>
+    </div>
+  </section>
+  <!-- ===== AKHIR BLOK: HALAMAN_LOGIN ===== -->
+
+  <!-- ===== BLOK: HALAMAN_UTAMA ===== -->
+  <div id="halaman-utama" class="halaman-utama disembunyikan">
+    <aside class="sidebar">
+      <div class="sidebar-kepala">
+        <div class="logo-kotak"><svg class="ikon ikon-sm"><use href="#icon-book"></use></svg></div>
+        <div class="logo-merek-teks">Siap<span>BOS</span>ku</div>
+      </div>
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="sidebar-grup-label">Menu Utama</div>
+        <button type="button" class="item-nav aktif" data-menu="m1" onclick="bukaMenu('m1')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-home"></use></svg><span class="item-nav-teks">Beranda</span></span></button>
+        <button type="button" class="item-nav" data-menu="m2" onclick="bukaMenu('m2')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-school"></use></svg><span class="item-nav-teks">Identitas Sekolah</span></span></button>
+        <button type="button" class="item-nav" data-menu="m3" onclick="bukaMenu('m3')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-upload"></use></svg><span class="item-nav-teks">Upload BKU PDF</span></span></button>
+        <button type="button" class="item-nav" data-menu="m4" onclick="bukaMenu('m4')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-list"></use></svg><span class="item-nav-teks">Data Transaksi</span></span></button>
+
+        <div class="sidebar-grup-label">Pembukuan &amp; Keuangan</div>
+        <button type="button" class="item-nav" data-menu="m5" onclick="bukaMenu('m5')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-book"></use></svg><span class="item-nav-teks">Laporan BKU</span></span></button>
+        <button type="button" class="item-nav" data-menu="m6" onclick="bukaMenu('m6')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-bank"></use></svg><span class="item-nav-teks">Buku Pembantu</span></span></button>
+        <button type="button" class="item-nav" data-menu="m7" onclick="bukaMenu('m7')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-chart"></use></svg><span class="item-nav-teks">Rekap Penerimaan</span></span></button>
+        <button type="button" class="item-nav" data-menu="m8" onclick="bukaMenu('m8')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-chart"></use></svg><span class="item-nav-teks">Rekap Rekening</span></span></button>
+        <button type="button" class="item-nav" data-menu="m9" onclick="bukaMenu('m9')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-file-text"></use></svg><span class="item-nav-teks">Rekap 8 Standar (K7)</span></span></button>
+        <button type="button" class="item-nav" data-menu="m10" onclick="bukaMenu('m10')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-scale"></use></svg><span class="item-nav-teks">RKAS vs Realisasi</span></span></button>
+        <button type="button" class="item-nav" data-menu="m11" onclick="bukaMenu('m11')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-receipt"></use></svg><span class="item-nav-teks">Rekap &amp; Setor Pajak</span></span></button>
+        <button type="button" class="item-nav" data-menu="m12" onclick="bukaMenu('m12')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-bank"></use></svg><span class="item-nav-teks">Rekonsiliasi Bank</span></span></button>
+        <button type="button" class="item-nav" data-menu="m13" onclick="bukaMenu('m13')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-file-check"></use></svg><span class="item-nav-teks">Penutupan Kas</span></span></button>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-grup-label">Bukti &amp; Lampiran SPJ</div>
+        <button type="button" class="item-nav" data-menu="m14" onclick="bukaMenu('m14')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-receipt"></use></svg><span class="item-nav-teks">Kwitansi</span></span><span class="nav-badge angka" id="badge-kwitansi">0</span></button>
+        <button type="button" class="item-nav" data-menu="m15" onclick="bukaMenu('m15')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-users"></use></svg><span class="item-nav-teks">Daftar Honor</span></span><span class="nav-badge angka" id="badge-honor">0</span></button>
+        <button type="button" class="item-nav" data-menu="m16" onclick="bukaMenu('m16')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-calendar-check"></use></svg><span class="item-nav-teks">Daftar Hadir Honor</span></span><span class="nav-badge angka" id="badge-hadir">0</span></button>
+        <button type="button" class="item-nav" data-menu="m17" onclick="bukaMenu('m17')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-clipboard"></use></svg><span class="item-nav-teks">Undangan &amp; Notulen</span></span></button>
+        <button type="button" class="item-nav" data-menu="m18" onclick="bukaMenu('m18')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-briefcase"></use></svg><span class="item-nav-teks">Surat Tugas &amp; SPPD</span></span><span class="nav-badge angka" id="badge-sppd">0</span></button>
+        <button type="button" class="item-nav" data-menu="m19" onclick="bukaMenu('m19')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-shopping-bag"></use></svg><span class="item-nav-teks">Pengadaan &amp; BAST</span></span></button>
+        <button type="button" class="item-nav" data-menu="m20" onclick="bukaMenu('m20')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-box"></use></svg><span class="item-nav-teks">Inventaris &amp; Barang</span></span><span class="nav-badge angka" id="badge-inventaris">0</span></button>
+        <button type="button" class="item-nav" data-menu="m21" onclick="bukaMenu('m21')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-layers"></use></svg><span class="item-nav-teks">Buku Persediaan</span></span></button>
+        <button type="button" class="item-nav" data-menu="m22" onclick="bukaMenu('m22')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-wrench"></use></svg><span class="item-nav-teks">Pemeliharaan (0-100%)</span></span></button>
+        <button type="button" class="item-nav" data-menu="m23" onclick="bukaMenu('m23')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-credit-card"></use></svg><span class="item-nav-teks">Bukti Transfer &amp; Tagihan</span></span></button>
+        <button type="button" class="item-nav" data-menu="m24" onclick="bukaMenu('m24')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-camera"></use></svg><span class="item-nav-teks">Foto Dokumentasi</span></span></button>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-grup-label">Pengesahan &amp; Bundel</div>
+        <button type="button" class="item-nav" data-menu="m25" onclick="bukaMenu('m25')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-file-check"></use></svg><span class="item-nav-teks">SPTJM &amp; Berita Acara</span></span></button>
+        <button type="button" class="item-nav" data-menu="m26" onclick="bukaMenu('m26')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-shield"></use></svg><span class="item-nav-teks">SK &amp; Penugasan BOSP</span></span></button>
+        <button type="button" class="item-nav" data-menu="m27" onclick="bukaMenu('m27')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-megaphone"></use></svg><span class="item-nav-teks">Publikasi BOSP</span></span></button>
+        <button type="button" class="item-nav" data-menu="m28" onclick="bukaMenu('m28')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-book"></use></svg><span class="item-nav-teks">Cover &amp; Bundel SPJ</span></span></button>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-grup-label">Manajemen</div>
+        <button type="button" class="item-nav" data-menu="m29" onclick="bukaMenu('m29')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-archive"></use></svg><span class="item-nav-teks">Arsip Laporan</span></span><span class="nav-badge angka" id="badge-arsip">1</span></button>
+        <button type="button" class="item-nav" data-menu="m30" onclick="bukaMenu('m30')"><span class="item-nav-kiri"><svg class="ikon"><use href="#icon-settings"></use></svg><span class="item-nav-teks">Pengaturan</span></span></button>
+      </nav>
+      <div class="sidebar-bawah">
+        <div class="info-sekolah-sidebar">
+          <div class="info-sekolah-nama" id="dash-sub-sekolah" data-kosongkan>Sekolah Belum Diatur</div>
+          <div class="teks-redup" id="info-tahun-sidebar" data-kosongkan>2026</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="tombol tombol-sekunder tombol-kecil" style="flex:1" onclick="bukaModalGantiPassword()" title="Ganti Password"><svg class="ikon ikon-sm"><use href="#icon-lock"></use></svg><span>Sandi</span></button>
+          <button type="button" class="tombol tombol-bahaya tombol-kecil" style="flex:1" onclick="handleKeluar()"><svg class="ikon ikon-sm"><use href="#icon-logout"></use></svg><span>Keluar</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="area-utama">
+      <header class="bilah-atas-hp">
+        <span class="bilah-atas-hp-merek">SiapBOSku</span>
+        <div class="bilah-atas-hp-aksi">
+          <button type="button" class="tombol tombol-sekunder tombol-kecil" onclick="bukaModalGantiPassword()" aria-label="Ganti Password"><svg class="ikon ikon-sm"><use href="#icon-lock"></use></svg></button>
+          <button type="button" class="tombol tombol-bahaya tombol-kecil" onclick="handleKeluar()">Keluar</button>
+        </div>
+      </header>
+
+      <header class="bilah-atas-desktop">
+        <div class="topbar-kiri">
+          <span class="topbar-judul-halaman" id="topbar-judul">Dashboard</span>
+          <div class="cari-global-wadah">
+            <svg class="ikon ikon-sm cari-global-ikon"><use href="#icon-search"></use></svg>
+            <input type="text" id="cari-global" class="input-teks" placeholder="Cari transaksi, no. bukti, rekening..." oninput="handleCariGlobal()">
+          </div>
+        </div>
+        <div class="aksi-atas">
+          <div class="pill-kode-pener" id="pill-kode-pener">No. Kode Pener</div>
+          <select id="pilih-tahun-global" class="pilih-tahun-pill" onchange="handleUbahTahunGlobal()"></select>
+          <button type="button" class="tombol tombol-utama tombol-pill" onclick="bukaMenu('m3')"><svg class="ikon ikon-sm"><use href="#icon-upload"></use></svg><span>Upload BKU</span></button>
+          <div class="profil-topbar">
+            <div class="avatar-topbar"><svg class="ikon ikon-sm"><use href="#icon-user"></use></svg></div>
+            <div class="profil-topbar-info">
+              <div class="profil-topbar-nama" id="info-user-nama" data-kosongkan>Bendahara BOSP</div>
+              <div class="profil-topbar-role" id="info-user-role" data-kosongkan>@admin</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="area-konten">
+        <!-- M1 BERANDA -->
+        <section id="sec-m1">
+          <div class="bento-beranda">
+            <div class="kolom-kiri-tengah">
+              <div class="kartu kartu-hero-teal">
+                <div>
+                  <div class="hero-atas">
+                    <span class="hero-label">Total Penerimaan</span>
+                    <button type="button" class="btn-oranye-pill" onclick="bukaMenu('m7')">Lihat Saldo</button>
+                  </div>
+                  <div class="hero-nominal-baris">
+                    <div class="hero-nominal angka" id="hero-total-penerimaan">Rp 0</div>
+                    <span class="hero-badge-persen angka" id="hero-serapan-badge">0.0% ↗</span>
+                  </div>
+                  <div class="hero-sub angka" id="hero-pengeluaran-sub">Pengeluaran Rp 0 · 2026</div>
+                </div>
+                <div class="hero-komposisi">
+                  <div class="hero-komposisi-header">
+                    <span>Komposisi Kas BOSP</span>
+                    <button type="button" onclick="bukaMenu('m5')">Lihat Semua &gt;</button>
+                  </div>
+                  <div class="progress-bar-wadah">
+                    <div class="progress-bar-isi-oranye" id="hero-progress-oranye" style="width: 0%;"></div>
+                  </div>
+                  <div class="hero-mini-grid">
+                    <div><div class="hero-mini-label">Saldo Awal</div><div class="hero-mini-val angka" id="hero-saldo-awal">Rp 0</div></div>
+                    <div><div class="hero-mini-label">Pengeluaran</div><div class="hero-mini-val angka" id="hero-pengeluaran">Rp 0</div></div>
+                    <div><div class="hero-mini-label">Saldo Akhir</div><div class="hero-mini-val angka" id="hero-saldo-akhir">Rp 0</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kartu kartu-realisasi">
+                <div class="kartu-judul">
+                  <span>Realisasi Belanja</span>
+                  <button type="button" class="pill-info" style="cursor:pointer" onclick="bukaMenu('m8')">Per Rekening</button>
+                </div>
+                <div class="grid-bar-realisasi" id="grid-bar-realisasi">
+                  <div class="kolom-bar"><div class="kolom-bar-label">Barang &amp; J...</div><div class="kolom-bar-nilai angka">Rp 0</div><div class="bar-blok"></div></div>
+                  <div class="kolom-bar"><div class="kolom-bar-label">Honorarium</div><div class="kolom-bar-nilai angka">Rp 0</div><div class="bar-blok bergaris"></div></div>
+                  <div class="kolom-bar"><div class="kolom-bar-label">Belanja Mo...</div><div class="kolom-bar-nilai angka">Rp 0</div><div class="bar-blok"></div></div>
+                  <div class="kolom-bar"><div class="kolom-bar-label">Lainnya</div><div class="kolom-bar-nilai angka">Rp 0</div><div class="bar-blok"></div></div>
+                </div>
+              </div>
+
+              <div class="kartu">
+                <div class="kartu-judul">
+                  <span>Pos Rekening Terbesar</span>
+                  <button type="button" class="link-halus" onclick="bukaMenu('m8')">Lihat Semua &gt;</button>
+                </div>
+                <div style="margin-bottom:12px">
+                  <select id="filter-pos-terbesar" class="select-opsi" style="min-height:36px;border-radius:10px;font-size:12.5px" onchange="renderPosTerbesar()">
+                    <option value="semua">Semua Pos Belanja</option>
+                    <option value="Barang & Jasa">Barang &amp; Jasa</option>
+                    <option value="Honorarium">Honorarium</option>
+                    <option value="Belanja Modal">Belanja Modal</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
+                <div id="dash-pos-terbesar" data-kosongkan>
+                  <p class="teks-redup" style="padding:20px 0;text-align:center">Tidak ada pos belanja pada filter ini.</p>
+                </div>
+              </div>
+
+              <div class="kartu">
+                <div class="kartu-judul">
+                  <span>Ringkasan Kas &amp; Validasi</span>
+                  <button type="button" class="pill-info" style="cursor:pointer" onclick="bukaMenu('m4')">Verifikasi</button>
+                </div>
+                <div id="dash-validasi" data-kosongkan>
+                  <div class="val-hero">
+                    <span class="val-angka-besar angka">0</span>
+                    <span class="teks-redup">Baris Transaksi</span>
+                    <span class="badge badge-sukses">0% valid</span>
+                  </div>
+                  <div class="val-grid-2">
+                    <div class="val-sub-kotak">
+                      <div class="val-sub-atas"><span>Data Valid</span><span class="angka">0%</span></div>
+                      <div><span class="val-sub-utama-teal angka">0</span> <span class="teks-redup">baris</span></div>
+                      <div class="val-sub-bawah"><span>Periksa<b>0</b></span><span>Masalah<b>0</b></span></div>
+                    </div>
+                    <div class="val-sub-kotak">
+                      <div class="val-sub-atas"><span>Serapan Dana</span><span class="angka">0.0%</span></div>
+                      <div class="val-sub-utama-oranye angka">Rp0</div>
+                      <div class="val-sub-bawah"><span>Penerimaan<b>Rp0</b></span><span>Sisa Saldo<b>Rp0</b></span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="kolom-kanan">
+              <div class="kartu kartu-aktivitas">
+                <div>
+                  <div class="kartu-kpi-label" style="margin-bottom:2px;color:var(--text-main);font-weight:700">Aktivitas BKU Harian</div>
+                  <div class="akt-nilai angka" id="akt-total-nominal">Rp 0</div>
+                  <div class="akt-sub angka" id="akt-total-baris">2026 · 0 baris</div>
+                </div>
+                <div class="mini-grafik-bar" id="mini-grafik-harian">
+                  <div class="mini-bar-oranye" style="height:14px"></div>
+                  <div class="mini-bar-oranye tinggi" style="height:34px"></div>
+                  <div class="mini-bar-oranye" style="height:22px"></div>
+                  <div class="mini-bar-oranye tinggi" style="height:46px"></div>
+                  <div class="mini-bar-oranye" style="height:18px"></div>
+                  <div class="mini-bar-oranye tinggi" style="height:38px"></div>
+                  <div class="mini-bar-oranye" style="height:16px"></div>
+                </div>
+              </div>
+
+              <div class="kartu kartu-dokumen">
+                <div class="dok-header">
+                  <div>
+                    <div style="font-size:14px;font-weight:700">Dokumen Siap Cetak</div>
+                    <div class="teks-redup" style="font-size:11px;margin-top:2px">Otomatis dari ekstrak BKU periode aktif</div>
+                  </div>
+                  <div class="dok-toggle">
+                    <button type="button" class="dok-toggle-btn aktif" id="btn-dok-utama" onclick="ubahTabDokumen('utama')">Utama</button>
+                    <button type="button" class="dok-toggle-btn" id="btn-dok-lampiran" onclick="ubahTabDokumen('lampiran')">Lampiran</button>
+                  </div>
+                </div>
+
+                <div id="daftar-dok-utama" style="display:flex;flex-direction:column;gap:8px">
+                  <button type="button" class="dok-item" onclick="bukaMenu('m5')">
+                    <div class="dok-kiri"><div class="dok-ikon"><svg class="ikon ikon-sm"><use href="#icon-book"></use></svg></div><div><div class="dok-nama">Laporan BKU</div><div class="dok-sub" id="dok-sub-bku">0 baris transaksi</div></div></div>
+                    <div class="dok-kanan angka" id="dok-val-bku">Rp0 →</div>
+                  </button>
+                  <button type="button" class="dok-item" onclick="bukaMenu('m6')">
+                    <div class="dok-kiri"><div class="dok-ikon"><svg class="ikon ikon-sm"><use href="#icon-bank"></use></svg></div><div><div class="dok-nama">Buku Pembantu (Ban...</div><div class="dok-sub">Mutasi bank, tunai &amp; pajak</div></div></div>
+                    <div class="dok-kanan">3 buku →</div>
+                  </button>
+                  <button type="button" class="dok-item aktif-teal" onclick="bukaMenu('m7')">
+                    <div class="dok-kiri"><div class="dok-ikon"><svg class="ikon ikon-sm"><use href="#icon-arrow-down-left"></use></svg></div><div><div class="dok-nama">Rekap Penerimaan &amp; Pen...</div><div class="dok-sub" id="dok-sub-serapan">Serapan 0.0%</div></div></div>
+                    <div class="dok-kanan angka" id="dok-val-serapan">Rp0 →</div>
+                  </button>
+                  <button type="button" class="dok-item" onclick="bukaMenu('m25')">
+                    <div class="dok-kiri"><div class="dok-ikon"><svg class="ikon ikon-sm"><use href="#icon-file-check"></use></svg></div><div><div class="dok-nama">SPTJM &amp; Berita Ac...</div><div class="dok-sub">SPTJM, BA Kas &amp; BAST</div></div></div>
+                    <div class="dok-kanan">3 format →</div>
+                  </button>
+                  <button type="button" class="dok-item" onclick="bukaMenu('m28')">
+                    <div class="dok-kiri"><div class="dok-ikon"><svg class="ikon ikon-sm"><use href="#icon-book"></use></svg></div><div><div class="dok-nama">Cover &amp; Bundel SPJ</div><div class="dok-sub">Sampul &amp; daftar isi</div></div></div>
+                    <div class="dok-kanan">Siap cetak →</div>
+                  </button>
+                </div>
+
+                <div id="daftar-dok-lampiran" class="disembunyikan" style="display:flex;flex-direction:column;gap:8px">
+                  <button type="button" class="dok-item" onclick="bukaMenu('m14')">
+                    <div class="dok-kiri"><div class="dok-ikon"><svg class="ikon ikon-sm"><use href="#icon-receipt"></use></svg></div><div><div class="dok-nama">Kwitansi &amp; Bukti</div><div class="dok-sub">Otomatis dari transaksi</div></div></div>
+                    <div class="dok-kanan">Lihat →</div>
+                  </button>
+                  <button type="button" class="dok-item" onclick="bukaMenu('m15')">
+                    <div class="dok-kiri"><div class="dok-ikon"><svg class="ikon ikon-sm"><use href="#icon-users"></use></svg></div><div><div class="dok-nama">Daftar Honor &amp; Hadir</div><div class="dok-sub">PTK &amp; Tenaga Honorer</div></div></div>
+                    <div class="dok-kanan">Cetak →</div>
+                  </button>
+                  <button type="button" class="dok-item" onclick="bukaMenu('m27')">
+                    <div class="dok-kiri"><div class="dok-ikon"><svg class="ikon ikon-sm"><use href="#icon-megaphone"></use></svg></div><div><div class="dok-nama">Publikasi BOSP</div><div class="dok-sub">Papan informasi sekolah</div></div></div>
+                    <div class="dok-kanan">Lihat →</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kartu">
+            <div class="kartu-judul">
+              <span>Transaksi Terkini</span>
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                <div class="tab-grup">
+                  <button type="button" class="tab-tombol aktif" onclick="ubahTabTerkini('semua', this)">Semua</button>
+                  <button type="button" class="tab-tombol" onclick="ubahTabTerkini('Keluar', this)">Keluar</button>
+                  <button type="button" class="tab-tombol" onclick="ubahTabTerkini('Masuk', this)">Masuk</button>
+                </div>
+                <button type="button" class="link-halus" onclick="bukaMenu('m4')">Lihat Semua &gt;</button>
+              </div>
+            </div>
+            <div class="pembungkus-tabel">
+              <table class="tabel">
+                <thead>
+                  <tr><th>Tanggal</th><th>No. Bukti</th><th>Uraian</th><th>Jenis</th><th class="teks-kanan">Nominal</th><th>Validasi</th></tr>
+                </thead>
+                <tbody id="tbody-terkini"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- M2 IDENTITAS SEKOLAH -->
+        <section id="sec-m2" class="disembunyikan">
+          <div class="kepala-halaman">
+            <div><h2 class="judul-halaman">Identitas Sekolah</h2><p class="sub-halaman">Profil sekolah dan penanda tangan laporan BOSP.</p></div>
+          </div>
+          <div class="kartu">
+            <form id="form-identitas" onsubmit="handleSimpanIdentitas(event)">
+              <div class="grid-form-2">
+                <div class="grup-form"><label class="label-form" for="id-nama-sekolah">Nama Sekolah</label><input type="text" id="id-nama-sekolah" class="input-teks" required></div>
+                <div class="grup-form"><label class="label-form" for="id-npsn">NPSN</label><input type="text" id="id-npsn" class="input-teks"></div>
+                <div class="grup-form"><label class="label-form" for="id-alamat">Alamat</label><input type="text" id="id-alamat" class="input-teks"></div>
+                <div class="grup-form"><label class="label-form" for="id-kabkota">Kabupaten/Kota</label><input type="text" id="id-kabkota" class="input-teks"></div>
+                <div class="grup-form"><label class="label-form" for="id-nama-kepsek">Nama Kepala Sekolah</label><input type="text" id="id-nama-kepsek" class="input-teks"></div>
+                <div class="grup-form"><label class="label-form" for="id-nip-kepsek">NIP Kepala Sekolah</label><input type="text" id="id-nip-kepsek" class="input-teks"></div>
+                <div class="grup-form"><label class="label-form" for="id-nama-bendahara">Nama Bendahara BOSP</label><input type="text" id="id-nama-bendahara" class="input-teks"></div>
+                <div class="grup-form"><label class="label-form" for="id-nip-bendahara">NIP Bendahara</label><input type="text" id="id-nip-bendahara" class="input-teks"></div>
+                <div class="grup-form"><label class="label-form" for="id-tahun">Tahun Anggaran Aktif</label><input type="number" id="id-tahun" class="input-teks" min="2020" max="2100" required></div>
+                <div class="grup-form"><label class="label-form" for="id-kode-penerimaan">No. Kode Penerimaan</label><input type="text" id="id-kode-penerimaan" class="input-teks"></div>
+                <div class="grup-form"><label class="label-form" for="id-saldo-awal">Saldo Awal (Rp)</label><input type="number" id="id-saldo-awal" class="input-teks" min="0" step="1" required></div>
+              </div>
+              <div style="margin-top:12px"><button type="submit" id="btn-simpan-identitas" class="tombol tombol-utama">Simpan Identitas</button></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- M3 UPLOAD BKU PDF -->
+        <section id="sec-m3" class="disembunyikan">
+          <div class="bku-mode-kartu">
+            <div style="font-size:13px;font-weight:700;color:var(--text-main)">Mode Pembacaan:</div>
+            <div class="bku-mode-baris">
+              <div class="bku-segmented">
+                <button type="button" class="bku-seg-btn" id="btn-mode-hybrid" onclick="ubahModeBacaBku('hybrid')">Otomatis Cepat (Spasial + Gemini)</button>
+                <button type="button" class="bku-seg-btn aktif" id="btn-mode-lokal" onclick="ubahModeBacaBku('lokal')">Instan Lokal (Tanpa Server AI)</button>
+              </div>
+              <div class="bku-aksi-kanan">
+                <button type="button" class="btn-kuning-soft" onclick="bukaPanduanSimpanBku()"><span>&#9432;</span><span>Cara Simpan BKU</span></button>
+                <button type="button" class="tombol tombol-sekunder tombol-kecil" onclick="muatContohBkuArkas()"><svg class="ikon ikon-sm"><use href="#icon-file-text"></use></svg><span>Uji dengan PDF BKU Contoh</span></button>
+                <button type="button" class="tombol tombol-sekunder tombol-kecil" onclick="unduhContohCsvBku()"><span>&#8595;</span><span>Unduh Contoh CSV</span></button>
+              </div>
+            </div>
+            <label class="bku-auto-check"><input type="checkbox" id="chk-auto-ekstrak" checked><span>&#9889; Langsung ekstrak otomatis saat file dipilih</span></label>
+          </div>
+
+          <div class="bku-grid-utama">
+            <div class="bku-kolom-kiri">
+              <div class="bku-dropzone" id="bku-dropzone"
+                onclick="document.getElementById('file-bku-pdf').click()"
+                ondragover="handleDragOverBku(event)"
+                ondragleave="handleDragLeaveBku(event)"
+                ondrop="handleDropBku(event)">
+                <input type="file" id="file-bku-pdf" class="disembunyikan" accept=".pdf,.csv,.tsv,.txt" multiple onchange="handlePilihFileBku(event)">
+                <div class="bku-dropzone-ikon"><svg class="ikon" style="width:24px;height:24px"><use href="#icon-upload"></use></svg></div>
+                <h3>Seret &amp; Lepas Dokumen BKU PDF di Sini</h3>
+                <p>PDF digital ARKAS dibaca instan dalam hitungan milidetik. Mendukung PDF scan/teks, CSV, dan multi-file PDF sekaligus.</p>
+                <button type="button" class="btn-pilih-pdf" onclick="event.stopPropagation();document.getElementById('file-bku-pdf').click()">Pilih File PDF dari Komputer</button>
+              </div>
+
+              <div class="kartu" style="flex:1">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <div>
+                    <div style="font-size:14px;font-weight:700">Daftar Dokumen PDF (<span id="jml-dok-pdf">0</span>)</div>
+                    <div class="teks-redup" style="font-size:11.5px">Klik nama dokumen untuk menampilkan pratinjau halaman.</div>
+                  </div>
+                  <button type="button" class="tombol tombol-sekunder tombol-kecil disembunyikan" id="btn-hapus-semua-pdf" onclick="resetDaftarPdfBku()">Bersihkan</button>
+                </div>
+                <div id="daftar-dok-pdf" class="bku-daftar-file"><p class="teks-redup" style="text-align:center;padding:24px 0">Belum ada file PDF yang diunggah.</p></div>
+              </div>
+            </div>
+
+            <div class="bku-preview-panel">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                <div>
+                  <div style="font-size:14px;font-weight:700">Pratinjau Dokumen PDF</div>
+                  <div class="teks-redup" id="sub-preview-pdf" style="font-size:11.5px">Pilih atau unggah dokumen untuk melihat pratinjau</div>
+                </div>
+                <button type="button" class="tombol tombol-utama tombol-kecil" id="btn-ekstrak-ulang" disabled onclick="ekstrakSemuaFileBku()">Ekstrak Sekarang</button>
+              </div>
+              <div class="bku-preview-area" id="bku-preview-area">
+                <div class="bku-preview-kosong" id="bku-preview-kosong">
+                  <svg class="ikon" style="width:36px;height:36px;color:#CBD5E1;margin-bottom:8px"><use href="#icon-file-text"></use></svg>
+                  <p>Pratinjau halaman dokumen BKU akan muncul di sini setelah file PDF dipilih.</p>
+                </div>
+                <canvas id="bku-pdf-canvas" class="disembunyikan"></canvas>
+              </div>
+              <div class="bku-nav-halaman disembunyikan" id="bku-nav-halaman">
+                <button type="button" class="tombol tombol-sekunder tombol-kecil" onclick="gantiHalamanPdf(-1)">&larr; Sebelumnya</button>
+                <span class="teks-redup angka" id="info-halaman-pdf">Halaman 1 / 1</span>
+                <button type="button" class="tombol tombol-sekunder tombol-kecil" onclick="gantiHalamanPdf(1)">Berikutnya &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="kartu">
+            <div class="kartu-judul">
+              <div><span>Pratinjau Hasil Ekstraksi BKU</span><span class="teks-redup" id="info-pratinjau-bku" data-kosongkan style="margin-left:8px;font-weight:500">0 baris</span></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="tombol tombol-sekunder tombol-kecil" onclick="toggleInputTeksManual()">Tempel Teks/CSV Manual</button>
+                <button type="button" id="btn-simpan-impor-bku" class="tombol tombol-utama tombol-kecil" disabled onclick="handleKonfirmasiImporBku(this)">Simpan ke Database</button>
+              </div>
+            </div>
+            <div id="wadah-teks-manual" class="disembunyikan" style="margin-bottom:14px;padding:12px;background:#F8FAFC;border-radius:10px;border:1px solid var(--border)">
+              <label class="label-form" for="teks-bku-impor" style="font-size:12px">Tempel Data Tabel (Tanggal,NoBukti,KodeKegiatan,KodeRekening,NamaRekening,Uraian,JenisTransaksi,JenisBelanja,StandarSNP,SumberKas,Nominal)</label>
+              <textarea id="teks-bku-impor" class="textarea-teks" style="margin-top:6px;min-height:80px" placeholder="2026-01-15,BKU-001,06.05.08,5.1.02.01.01.0024,ATK,Pembelian kertas HVS,Keluar,Barang & Jasa,Pengelolaan,Tunai,500000"></textarea>
+              <button type="button" class="tombol tombol-sekunder tombol-kecil" style="margin-top:8px" onclick="handlePratinjauBku()">Baca Teks Manual</button>
+            </div>
+            <div class="pembungkus-tabel">
+              <table class="tabel">
+                <thead><tr><th>Tanggal</th><th>No. Bukti</th><th>Kode Keg.</th><th>Kode Rek.</th><th>Uraian</th><th>Jenis</th><th>Kas</th><th class="teks-kanan">Nominal</th></tr></thead>
+                <tbody id="tbody-pratinjau-bku"><tr><td colspan="8" class="tabel-kosong">Belum ada data pratinjau. Unggah file PDF BKU ARKAS atau CSV.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- M4 DATA TRANSAKSI -->
+        <section id="sec-m4" class="disembunyikan">
+          <div class="kepala-halaman">
+            <div><h2 class="judul-halaman">Data Transaksi</h2><p class="sub-halaman">Kelola catatan penerimaan dan pengeluaran BOSP.</p></div>
+            <button type="button" class="tombol tombol-utama" onclick="bukaModalTransaksi()">+ Tambah Transaksi</button>
+          </div>
+          <div class="kartu">
+            <div class="bilah-alat">
+              <input type="text" id="cari-transaksi" class="input-teks" placeholder="Cari uraian, bukti, rekening..." oninput="renderTabelTransaksi()">
+              <select id="filter-trx-bulan" class="select-opsi" onchange="muatDataTransaksi(true)">
+                <option value="semua">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+              </select>
+              <select id="filter-trx-jenis" class="select-opsi" onchange="renderTabelTransaksi()"><option value="semua">Semua Jenis</option><option value="Masuk">Masuk</option><option value="Keluar">Keluar</option></select>
+              <select id="filter-trx-validasi" class="select-opsi" onchange="renderTabelTransaksi()"><option value="semua">Semua Status</option><option value="Valid">Valid</option><option value="Periksa">Periksa</option><option value="Masalah">Masalah</option></select>
+              <button type="button" class="tombol tombol-sekunder" onclick="eksporCsvTransaksi()">Ekspor CSV</button>
+            </div>
+            <div class="pembungkus-tabel">
+              <table class="tabel">
+                <thead><tr><th>Tanggal</th><th>No. Bukti</th><th>Kode Rek.</th><th>Uraian</th><th>Jenis</th><th>Belanja / SNP</th><th>Kas</th><th class="teks-kanan">Nominal</th><th>Validasi</th><th>Aksi</th></tr></thead>
+                <tbody id="tbody-transaksi"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- M5 LAPORAN BKU -->
+        <section id="sec-m5" class="disembunyikan">
+          <div class="kepala-halaman tanpa-cetak">
+            <div><h2 class="judul-halaman">Laporan Buku Kas Umum (BKU)</h2><p class="sub-halaman">Format standar siap cetak dan ekspor CSV.</p></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="filter-bku-bulan" class="select-opsi" style="width:150px" onchange="muatLaporanBku()">
+                <option value="semua">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+              </select>
+              <button type="button" class="tombol tombol-sekunder" onclick="eksporCsvBku()">Ekspor CSV</button>
+              <button type="button" class="tombol tombol-utama" onclick="window.print()"><svg class="ikon ikon-sm"><use href="#icon-print"></use></svg><span>Cetak BKU</span></button>
+            </div>
+          </div>
+          <div class="kartu">
+            <div class="kop-cetak" id="kop-bku" data-kosongkan></div>
+            <div id="ringkasan-bku" class="grid-3" data-kosongkan></div>
+            <div class="pembungkus-tabel">
+              <table class="tabel">
+                <thead><tr><th>Tanggal</th><th>Kode Rek.</th><th>No. Bukti</th><th>Uraian</th><th class="teks-kanan">Penerimaan</th><th class="teks-kanan">Pengeluaran</th><th class="teks-kanan">Saldo</th></tr></thead>
+                <tbody id="tbody-bku"></tbody>
+              </table>
+            </div>
+            <div class="ttd-cetak" id="ttd-bku" data-kosongkan></div>
+          </div>
+        </section>
+
+        <!-- M6 BUKU PEMBANTU -->
+        <section id="sec-m6" class="disembunyikan">
+          <div class="kepala-halaman tanpa-cetak">
+            <div><h2 class="judul-halaman">Buku Pembantu Kas</h2><p class="sub-halaman">Mutasi Bank, Kas Tunai, dan Pajak.</p></div>
+            <button type="button" class="tombol tombol-utama" onclick="window.print()"><svg class="ikon ikon-sm"><use href="#icon-print"></use></svg><span>Cetak</span></button>
+          </div>
+          <div class="kartu">
+            <div class="bilah-alat tanpa-cetak">
+              <div class="tab-grup">
+                <button type="button" class="tab-tombol aktif" onclick="ubahTabPembantu('Bank', this)">Bank</button>
+                <button type="button" class="tab-tombol" onclick="ubahTabPembantu('Tunai', this)">Kas Tunai</button>
+                <button type="button" class="tab-tombol" onclick="ubahTabPembantu('Pajak', this)">Pajak</button>
+              </div>
+              <select id="filter-pembantu-bulan" class="select-opsi" onchange="muatBukuPembantu()">
+                <option value="semua">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+              </select>
+            </div>
+            <div class="pembungkus-tabel">
+              <table class="tabel">
+                <thead><tr><th>Tanggal</th><th>Kode Rek.</th><th>No. Bukti</th><th>Uraian</th><th class="teks-kanan">Masuk</th><th class="teks-kanan">Keluar</th><th class="teks-kanan">Saldo</th></tr></thead>
+                <tbody id="tbody-pembantu"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- M7 REKAP PENERIMAAN -->
+        <section id="sec-m7" class="disembunyikan">
+          <div class="kepala-halaman tanpa-cetak">
+            <div><h2 class="judul-halaman">Rekap Penerimaan BOSP</h2><p class="sub-halaman">Ringkasan saldo awal dan seluruh penerimaan per bulan.</p></div>
+            <button type="button" class="tombol tombol-utama" onclick="window.print()">Cetak Rekap</button>
+          </div>
+          <div class="kartu">
+            <div id="ringkasan-penerimaan" class="grid-3" data-kosongkan></div>
+            <div class="pembungkus-tabel">
+              <table class="tabel">
+                <thead><tr><th>Bulan</th><th>Jumlah Transaksi</th><th class="teks-kanan">Total Penerimaan</th></tr></thead>
+                <tbody id="tbody-rekap-penerimaan"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- M8 REKAP REKENING -->
+        <section id="sec-m8" class="disembunyikan">
+          <div class="kepala-halaman tanpa-cetak">
+            <div><h2 class="judul-halaman">Rekap Realisasi per Kode Rekening</h2><p class="sub-halaman">Pengelompokan belanja aktual berdasarkan pos rekening.</p></div>
+            <button type="button" class="tombol tombol-utama" onclick="window.print()">Cetak Rekap</button>
+          </div>
+          <div class="kartu">
+            <div class="pembungkus-tabel">
+              <table class="tabel">
+                <thead><tr><th>Kode Rekening</th><th>Nama Rekening</th><th>Jenis Belanja</th><th class="teks-tengah">Transaksi</th><th class="teks-kanan">Total Realisasi</th></tr></thead>
+                <tbody id="tbody-rekap-rekening"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- M9 REKAP 8 STANDAR -->
+        <section id="sec-m9" class="disembunyikan">
+          <div class="kepala-halaman tanpa-cetak">
+            <div><h2 class="judul-halaman">Rekap 8 Standar Nasional Pendidikan (K7)</h2><p class="sub-halaman">Distribusi belanja per Standar SNP.</p></div>
+            <button type="button" class="tombol tombol-utama" onclick="window.print()">Cetak K7</button>
+          </div>
+          <div class="kartu">
+            <div class="pembungkus-tabel">
+              <table class="tabel">
+                <thead><tr><th>Standar SNP</th><th class="teks-kanan">Barang &amp; Jasa</th><th class="teks-kanan">Honorarium</th><th class="teks-kanan">Belanja Modal</th><th class="teks-kanan">Lainnya</th><th class="teks-kanan">Total</th></tr></thead>
+                <tbody id="tbody-rekap-snp"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- M10 RKAS VS REALISASI -->
+        <section id="sec-m10" class="disembunyikan">
+          <div class="kepala-halaman tanpa-cetak">
+            <div><h2 class="judul-halaman">RKAS vs Realisasi</h2><p class="sub-halaman">Perbandingan pagu anggaran dan realisasi belanja aktual.</p></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="tombol tombol-sekunder" onclick="window.print()">Cetak RKAS</button>
+              <button type="button" class="tombol tombol-utama" onclick="bukaModalRkas()">+ Tambah Pagu RKAS</button>
+            </div>
+          </div>
+          <div class="kartu">
+            <div id="ringkasan-rkas" class="grid-3" data-kosongkan></div>
+            <div class="pembungkus-tabel">
+              <table class="tabel">
+                <thead><tr><th>Kode Rek.</th><th>Nama Rekening</th><th>Standar SNP</th><th class="teks-kanan">Pagu</th><th class="teks-kanan">Realisasi</th><th class="teks-kanan">Sisa</th><th class="teks-kanan">Serapan</th><th>Aksi</th></tr></thead>
+                <tbody id="tbody-rkas"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONTAINER DINAMIS UNTUK MENU M11 - M30 -->
+        <section id="sec-dinamis" class="disembunyikan">
+          <div class="kepala-halaman tanpa-cetak">
+            <div>
+              <h2 class="judul-halaman" id="dinamis-judul">Modul</h2>
+              <p class="sub-halaman" id="dinamis-sub">Dokumen dan laporan BOSP otomatis dari transaksi periode aktif.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="tombol tombol-sekunder" onclick="bukaMenu('m4')">Lihat Transaksi</button>
+              <button type="button" class="tombol tombol-utama" onclick="window.print()"><svg class="ikon ikon-sm"><use href="#icon-print"></use></svg><span>Cetak Dokumen</span></button>
+            </div>
+          </div>
+          <div class="kartu" id="dinamis-isi"></div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="tab-bar-hp" id="tab-bar-hp">
+      <button type="button" class="tab-hp-item aktif" data-menu="m1" onclick="bukaMenu('m1')"><svg class="ikon ikon-sm"><use href="#icon-home"></use></svg><span>Beranda</span></button>
+      <button type="button" class="tab-hp-item" data-menu="m3" onclick="bukaMenu('m3')"><svg class="ikon ikon-sm"><use href="#icon-upload"></use></svg><span>Upload</span></button>
+      <button type="button" class="tab-hp-item" data-menu="m4" onclick="bukaMenu('m4')"><svg class="ikon ikon-sm"><use href="#icon-list"></use></svg><span>Transaksi</span></button>
+      <button type="button" class="tab-hp-item" data-menu="m5" onclick="bukaMenu('m5')"><svg class="ikon ikon-sm"><use href="#icon-book"></use></svg><span>BKU</span></button>
+      <button type="button" class="tab-hp-item" onclick="bukaMenuLainnya()"><svg class="ikon ikon-sm"><use href="#icon-more"></use></svg><span>Lainnya</span></button>
+    </nav>
+  </div>
+  <!-- ===== AKHIR BLOK: HALAMAN_UTAMA ===== -->
+
+  <!-- Modal Universal -->
+  <div id="latar-modal" class="latar-modal disembunyikan" onclick="if(event.target===this)tutupModal()">
+    <div class="kotak-modal">
+      <div class="modal-kepala"><span id="modal-judul">Modal</span><button type="button" class="btn-tutup" onclick="tutupModal()">&times;</button></div>
+      <div class="modal-isi" id="modal-isi"></div>
+      <div class="modal-kaki" id="modal-kaki"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="wadah-toast" class="wadah-toast"></div>
+
+  <script>
+    // ===== BLOK: SCRIPT_CORE =====
+    const KUNCI_TOKEN = 'siapbosku_token';
+    const teks = v => String(v === null || v === undefined ? '' : v).toLowerCase();
+    const $ = id => document.getElementById(id);
+
+    const NAMA_MENU = {
+      m1: 'Dashboard', m2: 'Identitas Sekolah', m3: 'Upload BKU PDF', m4: 'Data Transaksi',
+      m5: 'Laporan BKU', m6: 'Buku Pembantu', m7: 'Rekap Penerimaan', m8: 'Rekap Rekening',
+      m9: 'Rekap 8 Standar (K7)', m10: 'RKAS vs Realisasi',
+      m11: 'Rekap & Setor Pajak', m12: 'Rekonsiliasi Bank', m13: 'Penutupan Kas',
+      m14: 'Kwitansi', m15: 'Daftar Honor', m16: 'Daftar Hadir Honor',
+      m17: 'Undangan & Notulen', m18: 'Surat Tugas & SPPD', m19: 'Pengadaan & BAST',
+      m20: 'Inventaris & Barang', m21: 'Buku Persediaan', m22: 'Pemeliharaan (0-100%)',
+      m23: 'Bukti Transfer & Tagihan', m24: 'Foto Dokumentasi',
+      m25: 'SPTJM & Berita Acara', m26: 'SK & Penugasan BOSP', m27: 'Publikasi BOSP',
+      m28: 'Cover & Bundel SPJ', m29: 'Arsip Laporan', m30: 'Pengaturan'
+    };
+
+    const META_MODUL_DINAMIS = {
+      m11: { sub: 'Rekapitulasi pemungutan dan penyetoran pajak (PPN, PPh 21/22/23) dari BKU.', ikon: '#icon-receipt', filter: t => t.SumberKas === 'Pajak' || teks(t.Uraian).includes('pajak') || teks(t.Uraian).includes('ppn') || teks(t.Uraian).includes('pph') },
+      m12: { sub: 'Pencocokan saldo Buku Pembantu Bank dengan mutasi rekening koran bank.', ikon: '#icon-bank', filter: t => t.SumberKas === 'Bank' },
+      m13: { sub: 'Berita Acara Pemeriksaan dan Penutupan Kas bulanan oleh Kepala Sekolah & Bendahara.', ikon: '#icon-file-check', filter: () => true },
+      m14: { sub: 'Daftar bukti pembayaran / kwitansi otomatis dari transaksi pengeluaran.', ikon: '#icon-receipt', filter: t => t.JenisTransaksi === 'Keluar' },
+      m15: { sub: 'Daftar penerimaan honorarium Guru Honorer, Tendik, dan Narasumber.', ikon: '#icon-users', filter: t => t.JenisBelanja === 'Honorarium' || teks(t.Uraian).includes('honor') },
+      m16: { sub: 'Daftar hadir bulanan sebagai lampiran pertanggungjawaban belanja honorarium.', ikon: '#icon-calendar-check', filter: t => t.JenisBelanja === 'Honorarium' || teks(t.Uraian).includes('honor') },
+      m17: { sub: 'Lampiran undangan, daftar hadir rapat, dan notulen kegiatan sekolah.', ikon: '#icon-clipboard', filter: t => teks(t.Uraian).includes('rapat') || teks(t.Uraian).includes('konsumsi') || teks(t.Uraian).includes('workshop') },
+      m18: { sub: 'Surat Tugas dan Surat Perintah Perjalanan Dinas (SPPD).', ikon: '#icon-briefcase', filter: t => teks(t.Uraian).includes('sppd') || teks(t.Uraian).includes('perjalanan') || teks(t.Uraian).includes('dinas') },
+      m19: { sub: 'Dokumen pengadaan barang/jasa dan Berita Acara Serah Terima (BAST).', ikon: '#icon-shopping-bag', filter: t => t.JenisBelanja === 'Barang & Jasa' || t.JenisBelanja === 'Belanja Modal' },
+      m20: { sub: 'Catatan aset tetap dan barang inventaris hasil Belanja Modal.', ikon: '#icon-box', filter: t => t.JenisBelanja === 'Belanja Modal' },
+      m21: { sub: 'Mutasi masuk dan keluar barang habis pakai (ATK, kebersihan, dll).', ikon: '#icon-layers', filter: t => teks(t.Uraian).includes('atk') || teks(t.Uraian).includes('kertas') || teks(t.Uraian).includes('spidol') },
+      m22: { sub: 'Laporan progres pekerjaan pemeliharaan sarana dan prasarana sekolah (0–100%).', ikon: '#icon-wrench', filter: t => teks(t.Uraian).includes('pemeliharaan') || teks(t.Uraian).includes('perbaikan') || teks(t.Uraian).includes('cat') },
+      m23: { sub: 'Arsip bukti transfer bank, tagihan listrik, air, dan internet sekolah.', ikon: '#icon-credit-card', filter: t => t.SumberKas === 'Bank' && t.JenisTransaksi === 'Keluar' },
+      m24: { sub: 'Galeri dokumentasi kegiatan dan barang/jasa untuk kelengkapan SPJ.', ikon: '#icon-camera', filter: t => t.JenisTransaksi === 'Keluar' },
+      m25: { sub: 'Surat Pernyataan Tanggung Jawab Mutlak (SPTJM) dan Berita Acara Pemeriksaan Kas.', ikon: '#icon-file-check', filter: () => true },
+      m26: { sub: 'SK Tim Manajemen BOSP, SK Bendahara, dan Surat Penugasan tahun anggaran aktif.', ikon: '#icon-shield', filter: () => false },
+      m27: { sub: 'Format ringkasan realisasi dana BOSP untuk papan pengumuman dan publikasi sekolah.', ikon: '#icon-megaphone', filter: () => true },
+      m28: { sub: 'Sampul depan (Cover), daftar isi, dan penggabungan bundel laporan SPJ siap cetak.', ikon: '#icon-book', filter: () => true },
+      m29: { sub: 'Arsip laporan BOSP yang telah disahkan per bulan / tahap / tahun.', ikon: '#icon-archive', filter: () => false },
+      m30: { sub: 'Pengaturan akun, kata sandi, dan preferensi aplikasi SiapBOSku.', ikon: '#icon-settings', filter: () => false }
+    };
+
+    let token = '';
+    let userAktif = null;
+    let hariIniServer = '';
+    let tahunAktif = new Date().getFullYear();
+    let opsiSistem = {
+      jenisTransaksi: ['Masuk', 'Keluar'],
+      jenisBelanja: ['Barang & Jasa', 'Honorarium', 'Belanja Modal', 'Lainnya', 'Penerimaan'],
+      jenisBelanjaRkas: ['Barang & Jasa', 'Honorarium', 'Belanja Modal', 'Lainnya'],
+      standarSNP: ['Isi', 'Proses', 'Kompetensi Lulusan', 'Pendidik & Tendik', 'Sarpras', 'Pengelolaan', 'Pembiayaan', 'Penilaian'],
+      sumberKas: ['Bank', 'Tunai', 'Pajak'],
+      statusValidasi: ['Valid', 'Periksa', 'Masalah']
+    };
+
+    let dataDashboard = null;
+    let dataTransaksi = [];
+    let dataPratinjauBku = [];
+    let dataBkuTerakhir = null;
+    let dataRkas = [];
+    let tabTerkini = 'semua';
+    let tabPembantu = 'Bank';
+    let sudahDimuat = { m1: false, m2: false, m4: false, m5: false, m6: false, m7: false, m8: false, m9: false, m10: false };
+
+    function esc(s) {
+      return String(s === null || s === undefined ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function rp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+    function rpPendek(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
+
+    function amanCsv(v) {
+      const s = String(v === null || v === undefined ? '' : v);
+      const disteril = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+      return '"' + disteril.replace(/"/g, '""') + '"';
+    }
+    function unduhCsv(namaFile, header, rows) {
+      const csv = [header.map(amanCsv).join(',')].concat(rows.map(r => r.map(amanCsv).join(','))).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = namaFile; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function tampilkanToast(pesan, tipe) {
+      const el = document.createElement('div');
+      el.className = 'toast toast-' + (tipe || 'info');
+      el.textContent = pesan;
+      $('wadah-toast').appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 3500);
+    }
+
+    function togglePassword(idInput, btn) {
+      const inp = document.getElementById(idInput);
+      if (!inp) return;
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      const iconUse = btn.querySelector('use');
+      if (iconUse) iconUse.setAttribute('href', isPass ? '#icon-eye-off' : '#icon-eye');
+    }
+
+    function panggil(nama, ...args) {
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.ok) return resolve(res.data);
+            if (res && res.sesiHabis) keluarKeLogin(res.pesan);
+            else tampilkanToast((res && res.pesan) || 'Terjadi kesalahan.', 'error');
+            reject(new Error(res && res.pesan));
+          })
+          .withFailureHandler(err => {
+            tampilkanToast(err.message || 'Gagal menghubungi server.', 'error');
+            reject(err);
+          })[nama](...args);
+      });
+    }
+
+    async function denganLoading(btn, teksProses, kerja) {
+      const asli = btn.textContent;
+      btn.disabled = true; btn.textContent = teksProses;
+      try { return await kerja(); } catch (e) { return null; }
+      finally { btn.disabled = false; btn.textContent = asli; }
+    }
+
+    function bukaModal(judul, htmlIsi, htmlKaki) {
+      $('modal-judul').textContent = judul;
+      $('modal-isi').innerHTML = htmlIsi;
+      $('modal-kaki').innerHTML = htmlKaki || '';
+      $('latar-modal').classList.remove('disembunyikan');
+    }
+    function tutupModal() {
+      $('latar-modal').classList.add('disembunyikan');
+      $('modal-isi').innerHTML = ''; $('modal-kaki').innerHTML = '';
+    }
+
+    function keluarKeLogin(pesan) {
+      token = ''; userAktif = null; dataDashboard = null; dataTransaksi = []; dataPratinjauBku = []; dataBkuTerakhir = null; dataRkas = [];
+      Object.keys(sudahDimuat).forEach(k => { sudahDimuat[k] = false; });
+      try { sessionStorage.removeItem(KUNCI_TOKEN); } catch (e) {}
+      tutupModal();
+      $('halaman-utama').classList.add('disembunyikan');
+      $('halaman-login').classList.remove('disembunyikan');
+      $('input-password').value = '';
+      if (pesan) tampilkanToast(pesan, 'error');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const res = await denganLoading($('btn-login'), 'Memeriksa...', () => panggil('login', $('input-username').value.trim(), $('input-password').value));
+      if (!res) return;
+      token = res.token; userAktif = res.user;
+      try { sessionStorage.setItem(KUNCI_TOKEN, token); } catch (err) {}
+      await inisialisasiAplikasi();
+    }
+
+    async function handleKeluar() {
+      if (token) { try { await panggil('keluar', token); } catch (e) {} }
+      keluarKeLogin(''); tampilkanToast('Berhasil keluar.', 'info');
+    }
+
+    function bukaModalGantiPassword() {
+      const html = `<form onsubmit="return false;">
+        <div class="grup-form"><label class="label-form" for="pw-lama">Password Lama</label><div class="wadah-input-password"><input type="password" id="pw-lama" class="input-teks" required><button type="button" class="btn-intip-password" onclick="togglePassword('pw-lama', this)"><svg class="ikon-intip"><use href="#icon-eye"></use></svg></button></div></div>
+        <div class="grup-form"><label class="label-form" for="pw-baru">Password Baru</label><div class="wadah-input-password"><input type="password" id="pw-baru" class="input-teks" required><button type="button" class="btn-intip-password" onclick="togglePassword('pw-baru', this)"><svg class="ikon-intip"><use href="#icon-eye"></use></svg></button></div><span class="teks-redup">Minimal 8 karakter, memuat huruf dan angka.</span></div>
+        <div class="grup-form"><label class="label-form" for="pw-ulang">Ulangi Password Baru</label><input type="password" id="pw-ulang" class="input-teks" required></div>
+      </form>`;
+      bukaModal('Ganti Password Saya', html, `<button type="button" class="tombol tombol-sekunder" onclick="tutupModal()">Batal</button><button type="button" class="tombol tombol-utama" onclick="simpanGantiPassword(this)">Simpan Password</button>`);
+    }
+
+    async function simpanGantiPassword(btn) {
+      if ($('pw-baru').value !== $('pw-ulang').value) return tampilkanToast('Ulangi password baru tidak cocok.', 'error');
+      const ok = await denganLoading(btn, 'Menyimpan...', () => panggil('gantiPasswordSaya', token, $('pw-lama').value, $('pw-baru').value));
+      if (ok) { tutupModal(); tampilkanToast('Password berhasil diganti.', 'sukses'); }
+    }
+
+    async function inisialisasiAplikasi() {
+      const awal = await panggil('muatAwal', token, tahunAktif);
+      if (!awal) return;
+      userAktif = awal.user; hariIniServer = awal.hariIni; opsiSistem = awal.opsi || opsiSistem;
+      dataDashboard = awal.dashboard; tahunAktif = awal.dashboard.tahunAktif; sudahDimuat.m1 = true;
+
+      $('info-user-nama').textContent = userAktif.nama || 'Bendahara BOSP';
+      $('info-user-role').textContent = '@' + (userAktif.username || userAktif.role || 'admin');
+      isiOpsiTahunGlobal(awal.dashboard.daftarTahun);
+      renderDashboard(dataDashboard);
+      updateBadgeSidebar();
+
+      $('halaman-login').classList.add('disembunyikan');
+      $('halaman-utama').classList.remove('disembunyikan');
+      bukaMenu('m1');
+    }
+
+    function isiOpsiTahunGlobal(listTahun) {
+      $('pilih-tahun-global').innerHTML = (listTahun || [tahunAktif]).map(t => `<option value="${t}" ${Number(t)===Number(tahunAktif)?'selected':''}>✓ ${t} • No. Kode Pener</option>`).join('');
+    }
+
+    async function handleUbahTahunGlobal() {
+      tahunAktif = Number($('pilih-tahun-global').value);
+      Object.keys(sudahDimuat).forEach(k => { sudahDimuat[k] = false; });
+      const aktifSec = document.querySelector('#halaman-utama section:not(.disembunyikan)');
+      const kode = aktifSec ? aktifSec.id.replace('sec-', '') : 'm1';
+      await bukaMenu(kode, true);
+    }
+
+    function handleCariGlobal() {
+      const q = $('cari-global').value.trim();
+      if ($('cari-transaksi')) $('cari-transaksi').value = q;
+      if (!$('sec-m4').classList.contains('disembunyikan')) renderTabelTransaksi();
+      else if (dataDashboard) renderTransaksiTerkini();
+    }
+
+    function bukaMenuLainnya() {
+      const listMenu = ['m2','m6','m7','m8','m9','m10','m11','m12','m13','m14','m15','m16','m17','m18','m19','m20','m21','m22','m23','m24','m25','m26','m27','m28','m29','m30'];
+      const html = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${listMenu.map(k => `<button type="button" class="tombol tombol-sekunder tombol-kecil" onclick="tutupModal();bukaMenu('${k}')">${esc(NAMA_MENU[k])}</button>`).join('')}</div>`;
+      bukaModal('Semua Menu SiapBOSku', html, `<button type="button" class="tombol tombol-sekunder" onclick="tutupModal()">Tutup</button>`);
+    }
+
+    function updateBadgeSidebar() {
+      const list = dataTransaksi.length > 0 ? dataTransaksi : (dataDashboard && dataDashboard.transaksiTerkini ? dataDashboard.transaksiTerkini : []);
+      const jmlKwitansi = list.filter(t => t.JenisTransaksi === 'Keluar').length;
+      const jmlHonor = list.filter(t => t.JenisBelanja === 'Honorarium' || teks(t.Uraian).includes('honor')).length;
+      const jmlSppd = list.filter(t => teks(t.Uraian).includes('sppd') || teks(t.Uraian).includes('perjalanan')).length;
+      const jmlInv = list.filter(t => t.JenisBelanja === 'Belanja Modal').length;
+
+      if ($('badge-kwitansi')) $('badge-kwitansi').textContent = jmlKwitansi;
+      if ($('badge-honor')) $('badge-honor').textContent = jmlHonor;
+      if ($('badge-hadir')) $('badge-hadir').textContent = jmlHonor;
+      if ($('badge-sppd')) $('badge-sppd').textContent = jmlSppd;
+      if ($('badge-inventaris')) $('badge-inventaris').textContent = jmlInv;
+    }
+
+    async function bukaMenu(kode, paksaMuat) {
+      document.querySelectorAll('#halaman-utama main section').forEach(s => s.classList.add('disembunyikan'));
+      document.querySelectorAll('.item-nav, .tab-hp-item').forEach(b => b.classList.toggle('aktif', b.dataset.menu === kode));
+      if ($('topbar-judul')) $('topbar-judul').textContent = NAMA_MENU[kode] || 'Dashboard';
+
+      if (META_MODUL_DINAMIS[kode]) {
+        $('sec-dinamis').classList.remove('disembunyikan');
+        await renderModulDinamis(kode);
+        return;
+      }
+
+      const target = $('sec-' + kode);
+      if (target) target.classList.remove('disembunyikan');
+
+      if (kode === 'm1' && (paksaMuat || !sudahDimuat.m1)) await muatUlangDashboard();
+      if (kode === 'm2' && (paksaMuat || !sudahDimuat.m2)) await muatIdentitas();
+      if (kode === 'm4' && (paksaMuat || !sudahDimuat.m4)) await muatDataTransaksi(true);
+      if (kode === 'm5' && (paksaMuat || !sudahDimuat.m5)) await muatLaporanBku();
+      if (kode === 'm6' && (paksaMuat || !sudahDimuat.m6)) await muatBukuPembantu();
+      if (kode === 'm7' && (paksaMuat || !sudahDimuat.m7)) await muatRekapPenerimaan();
+      if (kode === 'm8' && (paksaMuat || !sudahDimuat.m8)) await muatRekapRekening();
+      if (kode === 'm9' && (paksaMuat || !sudahDimuat.m9)) await muatRekapSNP();
+      if (kode === 'm10' && (paksaMuat || !sudahDimuat.m10)) await muatRkas();
+    }
+
+    async function renderModulDinamis(kode) {
+      const meta = META_MODUL_DINAMIS[kode];
+      $('dinamis-judul').textContent = NAMA_MENU[kode];
+      $('dinamis-sub').textContent = meta.sub;
+
+      if (!sudahDimuat.m4 && dataTransaksi.length === 0) {
+        try {
+          const rows = await panggil('ambilTransaksi', token, tahunAktif, 'semua');
+          if (rows) { dataTransaksi = rows; sudahDimuat.m4 = true; updateBadgeSidebar(); }
+        } catch (e) {}
+      }
+
+      if (kode === 'm30') {
+        $('dinamis-isi').innerHTML = `
+          <div class="grid-2">
+            <div class="kartu" style="box-shadow:none">
+              <div class="kartu-judul">Akun Pengguna</div>
+              <p class="teks-redup" style="margin-bottom:12px">Kelola keamanan kata sandi akun administrator SiapBOSku.</p>
+              <button type="button" class="tombol tombol-utama" onclick="bukaModalGantiPassword()"><svg class="ikon ikon-sm"><use href="#icon-lock"></use></svg><span>Ganti Password</span></button>
+            </div>
+            <div class="kartu" style="box-shadow:none">
+              <div class="kartu-judul">Identitas Sekolah</div>
+              <p class="teks-redup" style="margin-bottom:12px">Perbarui NPSN, Kepala Sekolah, Bendahara, dan Saldo Awal.</p>
+              <button type="button" class="tombol tombol-sekunder" onclick="bukaMenu('m2')">Buka Identitas Sekolah</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const list = dataTransaksi.filter(meta.filter);
+      const totalNominal = list.reduce((s, x) => s + Number(x.Nominal || 0), 0);
+
+      if (list.length === 0) {
+        $('dinamis-isi').innerHTML = `
+          <div class="kotak-kosong-modul">
+            <svg class="ikon" style="width:36px;height:36px;color:var(--primary)"><use href="${meta.ikon}"></use></svg>
+            <h3>Belum ada data pada ${esc(NAMA_MENU[kode])}</h3>
+            <p class="teks-redup" style="max-width:420px;margin:0 auto 14px">Data akan terisi otomatis setelah Anda mengunggah file BKU PDF ARKAS atau menambahkan transaksi yang sesuai.</p>
+            <button type="button" class="tombol tombol-utama tombol-kecil" onclick="bukaMenu('m3')">Upload BKU PDF</button>
+          </div>`;
+        return;
+      }
+
+      $('dinamis-isi').innerHTML = `
+        <div class="grid-3">
+          <div class="kartu" style="box-shadow:none"><div class="kartu-kpi-label">Jumlah Item Terkait</div><div class="kartu-kpi-nilai angka">${list.length}</div></div>
+          <div class="kartu" style="box-shadow:none"><div class="kartu-kpi-label">Total Nominal</div><div class="kartu-kpi-nilai angka">${rp(totalNominal)}</div></div>
+          <div class="kartu" style="box-shadow:none"><div class="kartu-kpi-label">Tahun Anggaran</div><div class="kartu-kpi-nilai angka">${tahunAktif}</div></div>
+        </div>
+        <div class="pembungkus-tabel">
+          <table class="tabel">
+            <thead><tr><th>Tanggal</th><th>No. Bukti</th><th>Kode Rek.</th><th>Uraian</th><th>Sumber Kas</th><th class="teks-kanan">Nominal</th></tr></thead>
+            <tbody>${list.map(t => `
+              <tr>
+                <td data-label="Tanggal">${esc(String(t.Tanggal).slice(0,10))}</td>
+                <td data-label="No. Bukti">${esc(t.NoBukti || '-')}</td>
+                <td data-label="Kode Rek.">${esc(t.KodeRekening || '-')}</td>
+                <td data-label="Uraian">${esc(t.Uraian)}</td>
+                <td data-label="Sumber Kas">${esc(t.SumberKas)}</td>
+                <td data-label="Nominal" class="teks-kanan angka tebal">${rp(t.Nominal)}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    // ===== BLOK: SCRIPT_M1_DASHBOARD =====
+    function ubahTabDokumen(tab) {
+      const isUtama = tab === 'utama';
+      $('btn-dok-utama').classList.toggle('aktif', isUtama);
+      $('btn-dok-lampiran').classList.toggle('aktif', !isUtama);
+      $('daftar-dok-utama').classList.toggle('disembunyikan', !isUtama);
+      $('daftar-dok-lampiran').classList.toggle('disembunyikan', isUtama);
+    }
+
+    async function muatUlangDashboard(btn) {
+      const fn = () => panggil('ambilDashboard', token, tahunAktif);
+      const d = btn ? await denganLoading(btn, 'Memuat...', fn) : await fn();
+      if (!d) return;
+      dataDashboard = d; sudahDimuat.m1 = true;
+      renderDashboard(d); updateBadgeSidebar();
+    }
+
+    function renderDashboard(d) {
+      $('dash-sub-sekolah').textContent = (d.identitas && d.identitas.NamaSekolah) || 'Sekolah Belum Diatur';
+      $('info-tahun-sidebar').textContent = d.tahunAktif;
+      if (d.identitas && d.identitas.NoKodePenerimaan) $('pill-kode-pener').textContent = 'Kode: ' + d.identitas.NoKodePenerimaan;
+
+      const persen = Number(d.serapanPersen || 0);
+      $('hero-total-penerimaan').textContent = rpPendek(d.totalPenerimaan);
+      $('hero-serapan-badge').textContent = persen.toFixed(1) + '% ↗';
+      $('hero-pengeluaran-sub').textContent = 'Pengeluaran ' + rp(d.totalKeluar) + ' · ' + d.tahunAktif;
+      $('hero-progress-oranye').style.width = Math.min(100, Math.max(0, persen)) + '%';
+      $('hero-saldo-awal').textContent = rpPendek(d.saldoAwal);
+      $('hero-pengeluaran').textContent = rpPendek(d.totalKeluar);
+      $('hero-saldo-akhir').textContent = rpPendek(d.saldoAkhir);
+
+      const jb = d.perJenisBelanja || {};
+      const items = [
+        { label: 'Barang & J...', val: jb['Barang & Jasa'] || 0, bergaris: false },
+        { label: 'Honorarium', val: jb['Honorarium'] || 0, bergaris: true },
+        { label: 'Belanja Mo...', val: jb['Belanja Modal'] || 0, bergaris: false },
+        { label: 'Lainnya', val: jb['Lainnya'] || 0, bergaris: false }
+      ];
+      const maxVal = Math.max(1, ...items.map(i => i.val));
+      $('grid-bar-realisasi').innerHTML = items.map(i => `<div class="kolom-bar"><div class="kolom-bar-label" title="${esc(i.label)}">${esc(i.label)}</div><div class="kolom-bar-nilai angka">${rpPendek(i.val)}</div><div class="bar-blok ${i.bergaris ? 'bergaris' : ''}" style="height:${i.val > 0 ? Math.max(36, Math.round((i.val / maxVal) * 92)) : 52}px"></div></div>`).join('');
+
+      $('akt-total-nominal').textContent = rpPendek(Number(d.totalKeluar || 0) + Number(d.totalMasuk || 0));
+      $('akt-total-baris').textContent = d.tahunAktif + ' · ' + (d.totalBaris || 0) + ' baris';
+
+      $('dash-validasi').innerHTML = `
+        <div class="val-hero"><span class="val-angka-besar angka">${d.totalBaris || 0}</span><span class="teks-redup">Baris Transaksi</span><span class="badge badge-sukses">${d.persenValid || 0}% valid</span></div>
+        <div class="val-grid-2">
+          <div class="val-sub-kotak"><div class="val-sub-atas"><span>Data Valid</span><span class="angka">${d.persenValid || 0}%</span></div><div><span class="val-sub-utama-teal angka">${d.countValid || 0}</span> <span class="teks-redup">baris</span></div><div class="val-sub-bawah"><span>Periksa<b class="angka">${d.countPeriksa || 0}</b></span><span>Masalah<b class="angka">${d.countMasalah || 0}</b></span></div></div>
+          <div class="val-sub-kotak"><div class="val-sub-atas"><span>Serapan Dana</span><span class="angka">${persen.toFixed(1)}%</span></div><div class="val-sub-utama-oranye angka">${rpPendek(d.totalKeluar)}</div><div class="val-sub-bawah"><span>Penerimaan<b class="angka">${rpPendek(d.totalPenerimaan)}</b></span><span>Sisa Saldo<b class="angka">${rpPendek(d.saldoAkhir)}</b></span></div></div>
+        </div>`;
+
+      $('dok-sub-bku').textContent = (d.totalBaris || 0) + ' baris transaksi';
+      $('dok-val-bku').textContent = rpPendek(d.saldoAkhir) + ' →';
+      $('dok-sub-serapan').textContent = 'Serapan ' + persen.toFixed(1) + '%';
+      $('dok-val-serapan').textContent = rpPendek(d.totalKeluar) + ' →';
+
+      renderPosTerbesar(); renderTransaksiTerkini();
+    }
+
+    function renderPosTerbesar() {
+      if (!dataDashboard) return;
+      const filter = $('filter-pos-terbesar').value;
+      const list = (dataDashboard.posTerbesar || []).filter(p => filter === 'semua' || p.jenisBelanja === filter).slice(0, 5);
+      $('dash-pos-terbesar').innerHTML = list.length === 0 ? '<p class="teks-redup" style="padding:20px 0;text-align:center">Tidak ada pos belanja pada filter ini.</p>'
+        : list.map(p => `<div class="baris-ringkas"><div style="min-width:0;padding-right:8px"><div class="tebal" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.nama)}</div><div class="teks-redup">${esc(p.kode)}</div></div><span class="tebal angka" style="white-space:nowrap">${rp(p.total)}</span></div>`).join('');
+    }
+
+    function ubahTabTerkini(tab, btn) {
+      tabTerkini = tab;
+      btn.parentNode.querySelectorAll('.tab-tombol').forEach(b => b.classList.remove('aktif'));
+      btn.classList.add('aktif'); renderTransaksiTerkini();
+    }
+
+    function badgeValidasi(st) {
+      if (st === 'Valid') return '<span class="badge badge-sukses">Valid</span>';
+      if (st === 'Periksa') return '<span class="badge badge-peringatan">Periksa</span>';
+      return '<span class="badge badge-bahaya">Masalah</span>';
+    }
+
+    function renderTransaksiTerkini() {
+      if (!dataDashboard) return;
+      const q = teks($('cari-global').value);
+      const list = (dataDashboard.transaksiTerkini || []).filter(t => (tabTerkini === 'semua' || t.JenisTransaksi === tabTerkini) && (!q || teks(t.Uraian).includes(q) || teks(t.NoBukti).includes(q) || teks(t.KodeRekening).includes(q)));
+      $('tbody-terkini').innerHTML = list.length === 0 ? '<tr><td colspan="6" class="tabel-kosong">Belum ada transaksi.</td></tr>'
+        : list.map(t => `<tr><td data-label="Tanggal">${esc(String(t.Tanggal).slice(0,10))}</td><td data-label="No. Bukti">${esc(t.NoBukti || '-')}</td><td data-label="Uraian">${esc(t.Uraian)}</td><td data-label="Jenis"><span class="badge ${t.JenisTransaksi==='Masuk'?'badge-sukses':'badge-primer'}">${esc(t.JenisTransaksi)}</span></td><td data-label="Nominal" class="teks-kanan angka">${rp(t.Nominal)}</td><td data-label="Validasi">${badgeValidasi(t.StatusValidasi)}</td></tr>`).join('');
+    }
+
+    // ===== BLOK: SCRIPT_M2_IDENTITAS =====
+    async function muatIdentitas() {
+      const d = await panggil('ambilIdentitas', token);
+      if (!d) return;
+      sudahDimuat.m2 = true;
+      $('id-nama-sekolah').value = d.NamaSekolah || ''; $('id-npsn').value = d.NPSN || '';
+      $('id-alamat').value = d.Alamat || ''; $('id-kabkota').value = d.KabupatenKota || '';
+      $('id-nama-kepsek').value = d.NamaKepsek || ''; $('id-nip-kepsek').value = d.NIPKepsek || '';
+      $('id-nama-bendahara').value = d.NamaBendahara || ''; $('id-nip-bendahara').value = d.NIPBendahara || '';
+      $('id-tahun').value = d.TahunAnggaran || tahunAktif; $('id-kode-penerimaan').value = d.NoKodePenerimaan || '';
+      $('id-saldo-awal').value = d.SaldoAwal || 0;
+    }
+
+    async function handleSimpanIdentitas(e) {
+      e.preventDefault();
+      const payload = {
+        NamaSekolah: $('id-nama-sekolah').value, NPSN: $('id-npsn').value, Alamat: $('id-alamat').value, KabupatenKota: $('id-kabkota').value,
+        NamaKepsek: $('id-nama-kepsek').value, NIPKepsek: $('id-nip-kepsek').value, NamaBendahara: $('id-nama-bendahara').value, NIPBendahara: $('id-nip-bendahara').value,
+        TahunAnggaran: Number($('id-tahun').value), NoKodePenerimaan: $('id-kode-penerimaan').value, SaldoAwal: Number($('id-saldo-awal').value || 0)
+      };
+      const res = await denganLoading($('btn-simpan-identitas'), 'Menyimpan...', () => panggil('simpanIdentitas', token, payload));
+      if (res) { sudahDimuat.m1 = false; tampilkanToast('Identitas sekolah berhasil disimpan.', 'sukses'); }
+    }
+
+    // ===== BLOK: SCRIPT_M3_UPLOAD_BKU =====
+    let modeBacaBku = 'lokal', daftarFilePdfBku = [], indeksFileAktif = -1, halamanPdfAktif = 1;
+    function ubahModeBacaBku(mode) {
+      modeBacaBku = mode;
+      $('btn-mode-hybrid').classList.toggle('aktif', mode === 'hybrid');
+      $('btn-mode-lokal').classList.toggle('aktif', mode === 'lokal');
+      tampilkanToast(mode === 'lokal' ? 'Mode Instan Lokal aktif.' : 'Mode Otomatis Cepat aktif.', 'info');
+    }
+    function toggleInputTeksManual() { $('wadah-teks-manual').classList.toggle('disembunyikan'); }
+    function bukaPanduanSimpanBku() {
+      bukaModal('Cara Simpan BKU PDF dari ARKAS', `<ol style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px"><li>Buka aplikasi <b>ARKAS</b> &rarr; menu <b>Penatausahaan</b> &rarr; <b>Cetak Buku Kas Umum (BKU)</b>.</li><li>Pilih bulan/periode yang ingin diunggah.</li><li>Klik <b>Simpan PDF</b> / <b>Export PDF</b> lalu seret ke SiapBOSku.</li></ol>`, `<button type="button" class="tombol tombol-utama" onclick="tutupModal()">Mengerti</button>`);
+    }
+    function handleDragOverBku(e) { e.preventDefault(); $('bku-dropzone').classList.add('dragover'); }
+    function handleDragLeaveBku(e) { e.preventDefault(); $('bku-dropzone').classList.remove('dragover'); }
+    function handleDropBku(e) { e.preventDefault(); $('bku-dropzone').classList.remove('dragover'); if (e.dataTransfer && e.dataTransfer.files.length > 0) prosesBanyakFileBku(Array.from(e.dataTransfer.files)); }
+    function handlePilihFileBku(e) { if (e.target.files && e.target.files.length > 0) prosesBanyakFileBku(Array.from(e.target.files)); e.target.value = ''; }
+
+    async function prosesBanyakFileBku(files) {
+      for (const file of files) {
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        if (['csv','tsv','txt'].includes(ext)) {
+          const r = new FileReader(); r.onload = ev => { $('teks-bku-impor').value = String(ev.target.result || ''); handlePratinjauBku(); }; r.readAsText(file); continue;
+        }
+        if (ext !== 'pdf') { tampilkanToast('File ' + file.name + ' dilewati (hanya PDF/CSV).', 'error'); continue; }
+        try {
+          const pdfDoc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+          daftarFilePdfBku.push({ nama: file.name, ukuran: (file.size / 1024).toFixed(1) + ' KB', file, pdfDoc, jumlahHalaman: pdfDoc.numPages });
+        } catch (err) { tampilkanToast('Gagal membaca PDF: ' + file.name, 'error'); }
+      }
+      renderDaftarDokumenPdf();
+      if (daftarFilePdfBku.length > 0) {
+        $('btn-ekstrak-ulang').disabled = false; $('btn-hapus-semua-pdf').classList.remove('disembunyikan');
+        if (indeksFileAktif === -1) await pilihDokumenPreview(0);
+        if ($('chk-auto-ekstrak').checked) await ekstrakSemuaFileBku();
+      }
+    }
+    function renderDaftarDokumenPdf() {
+      $('jml-dok-pdf').textContent = daftarFilePdfBku.length;
+      $('daftar-dok-pdf').innerHTML = daftarFilePdfBku.length === 0 ? '<p class="teks-redup" style="text-align:center;padding:24px 0">Belum ada file PDF yang diunggah.</p>'
+        : daftarFilePdfBku.map((item, idx) => `<div class="bku-item-file ${idx === indeksFileAktif ? 'aktif' : ''}" onclick="pilihDokumenPreview(${idx})"><div style="min-width:0"><div class="bku-item-file-nama">${esc(item.nama)}</div><div class="bku-item-file-info">${esc(item.ukuran)} &middot; ${item.jumlahHalaman} halaman</div></div><span class="badge badge-sukses">Siap</span></div>`).join('');
+    }
+    async function pilihDokumenPreview(idx) { if (!daftarFilePdfBku[idx]) return; indeksFileAktif = idx; halamanPdfAktif = 1; renderDaftarDokumenPdf(); await renderHalamanPdf(); }
+    async function renderHalamanPdf() {
+      const item = daftarFilePdfBku[indeksFileAktif]; if (!item || !item.pdfDoc) return;
+      const page = await item.pdfDoc.getPage(halamanPdfAktif); const viewport = page.getViewport({ scale: 1.35 });
+      const canvas = $('bku-pdf-canvas'); canvas.height = viewport.height; canvas.width = viewport.width;
+      $('bku-preview-kosong').classList.add('disembunyikan'); canvas.classList.remove('disembunyikan');
+      $('sub-preview-pdf').textContent = item.nama + ' (' + item.jumlahHalaman + ' halaman)';
+      $('bku-nav-halaman').classList.remove('disembunyikan'); $('info-halaman-pdf').textContent = `Halaman ${halamanPdfAktif} / ${item.jumlahHalaman}`;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    }
+    async function gantiHalamanPdf(delta) {
+      const item = daftarFilePdfBku[indeksFileAktif]; if (!item) return;
+      const tujuan = halamanPdfAktif + delta; if (tujuan < 1 || tujuan > item.jumlahHalaman) return;
+      halamanPdfAktif = tujuan; await renderHalamanPdf();
+    }
+    function resetDaftarPdfBku() {
+      daftarFilePdfBku = []; indeksFileAktif = -1; halamanPdfAktif = 1; dataPratinjauBku = [];
+      renderDaftarDokumenPdf(); $('btn-hapus-semua-pdf').classList.add('disembunyikan'); $('btn-ekstrak-ulang').disabled = true; $('btn-simpan-impor-bku').disabled = true;
+      $('bku-pdf-canvas').classList.add('disembunyikan'); $('bku-preview-kosong').classList.remove('disembunyikan'); $('bku-nav-halaman').classList.add('disembunyikan');
+      $('sub-preview-pdf').textContent = 'Pilih atau unggah dokumen untuk melihat pratinjau'; $('info-pratinjau-bku').textContent = '0 baris';
+      $('tbody-pratinjau-bku').innerHTML = '<tr><td colspan="8" class="tabel-kosong">Belum ada data pratinjau.</td></tr>';
+    }
+    function normalisasiTanggalArkas(str) { const m = String(str).match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : str; }
+    function bersihkanAngkaArkas(str) { return Number(String(str || '').replace(/[^\d.,]/g, '').replace(/\./g, '').replace(',', '.')) || 0; }
+    function tebakJenisBelanjaDanSnp(kodeRek, uraian) {
+      const u = teks(uraian); let jenisBelanja = 'Barang & Jasa';
+      if (kodeRek.startsWith('5.2') || u.includes('modal') || u.includes('laptop') || u.includes('printer')) jenisBelanja = 'Belanja Modal';
+      else if (u.includes('honor') || u.includes('insentif') || u.includes('gaji')) jenisBelanja = 'Honorarium';
+      let snp = 'Pengelolaan';
+      if (u.includes('buku') || u.includes('perpustakaan')) snp = 'Sarpras';
+      else if (u.includes('ujian') || u.includes('asesmen') || u.includes('anbk') || u.includes('rapor')) snp = 'Penilaian';
+      else if (u.includes('honor') || u.includes('pelatihan') || u.includes('workshop')) snp = 'Pendidik & Tendik';
+      else if (u.includes('ekstrakurikuler') || u.includes('pembelajaran')) snp = 'Proses';
+      return { jenisBelanja, snp };
+    }
+    async function ekstrakTeksBarisDariPdf(pdfDoc) {
+      const semuaBaris = [];
+      for (let p = 1; p <= pdfDoc.numPages; p++) {
+        const page = await pdfDoc.getPage(p); const content = await page.getTextContent(); const barisMap = {};
+        content.items.forEach(item => { const y = Math.round(item.transform[5] / 4) * 4; if (!barisMap[y]) barisMap[y] = []; barisMap[y].push({ x: item.transform[4], str: item.str.trim() }); });
+        Object.keys(barisMap).map(Number).sort((a, b) => b - a).forEach(y => {
+          const tb = barisMap[y].sort((a, b) => a.x - b.x).map(o => o.str).filter(Boolean).join(' ');
+          if (tb) semuaBaris.push(tb);
+        });
+      }
+      return semuaBaris;
+    }
+    function parseBarisArkas(barisList) {
+      const hasil = []; let transaksiAktif = null;
+      const reTanggal = /^(\d{2}-\d{2}-\d{4})\b/, reKodeKeg = /\b(\d{2}\.\d{2}\.\d{2}\.?)\b/, reKodeRek = /\b(5\.\d\.\d{2}\.\d{2}\.\d{2}\.\d{4})\b/, reNoBukti = /\b(B[NP]U\d+|BKU-\d+|STS-\d+)\b/i, reAngka = /\d{1,3}(?:\.\d{3})*(?:,\d{2})?/g;
+      for (const raw of barisList) {
+        const line = raw.replace(/\s+/g, ' ').trim(), low = teks(line);
+        if (low.includes('saldo awal') || low.includes('saldo bank') || low.includes('jumlah') || low.includes('halaman ') || low.includes('nip.') || low.includes('tanggal kode kegiatan')) continue;
+        const mTgl = line.match(reTanggal);
+        if (mTgl) {
+          if (transaksiAktif && transaksiAktif.Nominal > 0) hasil.push(transaksiAktif);
+          const mKeg = line.match(reKodeKeg), mRek = line.match(reKodeRek), mBukti = line.match(reNoBukti);
+          const angka = (line.match(reAngka) || []).map(bersihkanAngkaArkas).filter(n => n >= 100);
+          const nominal = angka.length >= 2 ? angka[angka.length - 2] : (angka[0] || 0);
+          const uraian = line.replace(reTanggal,'').replace(reKodeKeg,'').replace(reKodeRek,'').replace(reNoBukti,'').replace(reAngka,'').replace(/\s+/g,' ').trim();
+          const isMasuk = low.includes('terima dana') || low.includes('bosp') || low.includes('bunga bank') || low.includes('pungut pajak') || low.includes('tarik tunai');
+          const sumberKas = (low.includes('pajak') || low.includes('ppn') || low.includes('pph')) ? 'Pajak' : ((low.includes('tunai') || low.includes('kas')) ? 'Tunai' : 'Bank');
+          const { jenisBelanja, snp } = tebakJenisBelanjaDanSnp(mRek ? mRek[1] : '', uraian);
+          transaksiAktif = { Tanggal: normalisasiTanggalArkas(mTgl[1]), NoBukti: mBukti ? mBukti[1] : '', KodeKegiatan: mKeg ? mKeg[1] : '', KodeRekening: mRek ? mRek[1] : '', NamaRekening: jenisBelanja, Uraian: uraian || 'Transaksi BKU', JenisTransaksi: isMasuk ? 'Masuk' : 'Keluar', JenisBelanja: isMasuk ? 'Penerimaan' : jenisBelanja, StandarSNP: snp, SumberKas: sumberKas, Nominal: nominal };
+        } else if (transaksiAktif && !low.includes('bku ') && line.length > 3 && line.length < 120) { transaksiAktif.Uraian = (transaksiAktif.Uraian + ' ' + line).trim(); }
+      }
+      if (transaksiAktif && transaksiAktif.Nominal > 0) hasil.push(transaksiAktif);
+      return hasil;
+    }
+    async function ekstrakSemuaFileBku() {
+      if (daftarFilePdfBku.length === 0) return;
+      let gabungan = [];
+      for (const item of daftarFilePdfBku) gabungan = gabungan.concat(parseBarisArkas(await ekstrakTeksBarisDariPdf(item.pdfDoc)));
+      dataPratinjauBku = gabungan; renderTabelPratinjauBku();
+      tampilkanToast(gabungan.length > 0 ? `Berhasil mengekstrak ${gabungan.length} transaksi.` : 'Tidak ada baris transaksi terbaca.', gabungan.length > 0 ? 'sukses' : 'error');
+    }
+    function renderTabelPratinjauBku() {
+      $('info-pratinjau-bku').textContent = dataPratinjauBku.length + ' baris siap impor';
+      $('btn-simpan-impor-bku').disabled = dataPratinjauBku.length === 0;
+      $('tbody-pratinjau-bku').innerHTML = dataPratinjauBku.length === 0 ? '<tr><td colspan="8" class="tabel-kosong">Format tidak dikenali atau data kosong.</td></tr>'
+        : dataPratinjauBku.map(r => `<tr><td data-label="Tanggal">${esc(r.Tanggal)}</td><td data-label="No. Bukti">${esc(r.NoBukti||'-')}</td><td data-label="Kode Keg.">${esc(r.KodeKegiatan||'-')}</td><td data-label="Kode Rek.">${esc(r.KodeRekening||'-')}</td><td data-label="Uraian">${esc(r.Uraian)}</td><td data-label="Jenis"><span class="badge ${r.JenisTransaksi==='Masuk'?'badge-sukses':'badge-primer'}">${esc(r.JenisTransaksi)}</span></td><td data-label="Kas">${esc(r.SumberKas)}</td><td data-label="Nominal" class="teks-kanan angka">${rp(r.Nominal)}</td></tr>`).join('');
+    }
+    function muatContohBkuArkas() {
+      dataPratinjauBku = [
+        { Tanggal: tahunAktif+'-01-15', NoBukti: 'BKU-001', KodeKegiatan: '', KodeRekening: '', NamaRekening: 'Penerimaan', Uraian: 'Terima Dana BOSP Tahap 1 Tahun '+tahunAktif, JenisTransaksi: 'Masuk', JenisBelanja: 'Penerimaan', StandarSNP: 'Pengelolaan', SumberKas: 'Bank', Nominal: 45000000 },
+        { Tanggal: tahunAktif+'-01-20', NoBukti: 'BPU01', KodeKegiatan: '06.05.08', KodeRekening: '5.1.02.01.01.0024', NamaRekening: 'ATK', Uraian: 'Pembelian Kertas HVS dan Spidol Pembelajaran', JenisTransaksi: 'Keluar', JenisBelanja: 'Barang & Jasa', StandarSNP: 'Pengelolaan', SumberKas: 'Tunai', Nominal: 1250000 },
+        { Tanggal: tahunAktif+'-01-25', NoBukti: 'BPU02', KodeKegiatan: '07.12.01', KodeRekening: '5.1.02.02.01.0013', NamaRekening: 'Honorarium', Uraian: 'Pembayaran Honorarium Guru Honorer Bulan Januari', JenisTransaksi: 'Keluar', JenisBelanja: 'Honorarium', StandarSNP: 'Pendidik & Tendik', SumberKas: 'Bank', Nominal: 3500000 }
+      ];
+      renderTabelPratinjauBku(); tampilkanToast('Contoh BKU ARKAS berhasil dimuat.', 'sukses');
+    }
+    function unduhContohCsvBku() {
+      unduhCsv('contoh-bku-arkas-'+tahunAktif+'.csv', ['Tanggal','NoBukti','KodeKegiatan','KodeRekening','NamaRekening','Uraian','JenisTransaksi','JenisBelanja','StandarSNP','SumberKas','Nominal'], [[tahunAktif+'-01-15','BKU-001','','','Penerimaan','Terima Dana BOSP Tahap 1','Masuk','Penerimaan','Pengelolaan','Bank',45000000]]);
+    }
+    function handlePratinjauBku() {
+      const mentah = $('teks-bku-impor').value.trim(); if (!mentah) return tampilkanToast('Masukkan data BKU terlebih dahulu.', 'error');
+      const lines = mentah.split(/\r?\n/).map(l => l.trim()).filter(Boolean), sep = lines[0].indexOf('\t') !== -1 ? '\t' : ',', hasil = [];
+      lines.forEach(line => {
+        const kol = line.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+        if (kol.length < 6 || teks(kol[0]).includes('tanggal')) return;
+        hasil.push({ Tanggal: kol[0], NoBukti: kol[1]||'', KodeKegiatan: kol[2]||'', KodeRekening: kol[3]||'', NamaRekening: kol[4]||'', Uraian: kol[5]||'', JenisTransaksi: kol[6]||'Keluar', JenisBelanja: kol[7]||'Barang & Jasa', StandarSNP: kol[8]||'Pengelolaan', SumberKas: kol[9]||'Bank', Nominal: Number(String(kol[10]||'0').replace(/[^\d.]/g,''))||0 });
+      });
+      dataPratinjauBku = hasil; renderTabelPratinjauBku();
+    }
+    async function handleKonfirmasiImporBku(btn) {
+      if (dataPratinjauBku.length === 0) return;
+      const res = await denganLoading(btn, 'Mengimpor...', () => panggil('imporMassalTransaksi', token, dataPratinjauBku));
+      if (res) { tampilkanToast(`Berhasil impor ${res.jumlahDiimpor} baris.`, 'sukses'); resetDaftarPdfBku(); Object.keys(sudahDimuat).forEach(k => { if (k !== 'm2') sudahDimuat[k] = false; }); }
+    }
+
+    // ===== BLOK: SCRIPT_M4_TRANSAKSI =====
+    async function muatDataTransaksi(paksa) {
+      if (!paksa && sudahDimuat.m4) return renderTabelTransaksi();
+      $('tbody-transaksi').innerHTML = '<tr><td colspan="10" class="tabel-kosong">Memuat transaksi...</td></tr>';
+      const rows = await panggil('ambilTransaksi', token, tahunAktif, $('filter-trx-bulan').value);
+      if (!rows) return;
+      dataTransaksi = rows; sudahDimuat.m4 = true; updateBadgeSidebar(); renderTabelTransaksi();
+    }
+    function getFilteredTransaksi() {
+      const q = teks($('cari-transaksi').value), jenis = $('filter-trx-jenis').value, val = $('filter-trx-validasi').value;
+      return dataTransaksi.filter(t => (jenis === 'semua' || t.JenisTransaksi === jenis) && (val === 'semua' || t.StatusValidasi === val) && (!q || teks(t.Uraian).includes(q) || teks(t.NoBukti).includes(q) || teks(t.KodeRekening).includes(q) || teks(t.NamaRekening).includes(q)));
+    }
+    function renderTabelTransaksi() {
+      const list = getFilteredTransaksi();
+      $('tbody-transaksi').innerHTML = list.length === 0 ? '<tr><td colspan="10" class="tabel-kosong">Belum ada data transaksi.</td></tr>'
+        : list.map(t => `<tr><td data-label="Tanggal">${esc(String(t.Tanggal).slice(0,10))}</td><td data-label="No. Bukti">${esc(t.NoBukti||'-')}</td><td data-label="Kode Rek.">${esc(t.KodeRekening||'-')}</td><td data-label="Uraian">${esc(t.Uraian)}</td><td data-label="Jenis"><span class="badge ${t.JenisTransaksi==='Masuk'?'badge-sukses':'badge-primer'}">${esc(t.JenisTransaksi)}</span></td><td data-label="Belanja / SNP">${esc(t.JenisBelanja)}<div class="teks-redup">${esc(t.StandarSNP)}</div></td><td data-label="Kas">${esc(t.SumberKas)}</td><td data-label="Nominal" class="teks-kanan angka">${rp(t.Nominal)}</td><td data-label="Validasi">${badgeValidasi(t.StatusValidasi)}</td><td data-label="Aksi" class="aksi-baris"><button type="button" class="tombol tombol-sekunder tombol-kecil" onclick="bukaModalTransaksi('${esc(t.ID)}')">Ubah</button><button type="button" class="tombol tombol-bahaya tombol-kecil" onclick="konfirmasiHapusTransaksi('${esc(t.ID)}')">Hapus</button></td></tr>`).join('');
+    }
+    function eksporCsvTransaksi() {
+      unduhCsv('transaksi-bosp-'+tahunAktif+'.csv', ['Tanggal','NoBukti','KodeKegiatan','KodeRekening','NamaRekening','Uraian','JenisTransaksi','JenisBelanja','StandarSNP','SumberKas','Nominal','StatusValidasi'], getFilteredTransaksi().map(t => [String(t.Tanggal).slice(0,10),t.NoBukti,t.KodeKegiatan,t.KodeRekening,t.NamaRekening,t.Uraian,t.JenisTransaksi,t.JenisBelanja,t.StandarSNP,t.SumberKas,t.Nominal,t.StatusValidasi]));
+    }
+    function bukaModalTransaksi(id) {
+      const t = id ? dataTransaksi.find(x => x.ID === id) : null;
+      const html = `<div class="grid-form-2">
+        <div class="grup-form"><label class="label-form" for="trx-tgl">Tanggal</label><input type="date" id="trx-tgl" class="input-teks" value="${esc(t?String(t.Tanggal).slice(0,10):hariIniServer)}" required></div>
+        <div class="grup-form"><label class="label-form" for="trx-bukti">No. Bukti</label><input type="text" id="trx-bukti" class="input-teks" value="${esc(t?t.NoBukti:'')}"></div>
+        <div class="grup-form"><label class="label-form" for="trx-keg">Kode Kegiatan</label><input type="text" id="trx-keg" class="input-teks" value="${esc(t?t.KodeKegiatan:'')}"></div>
+        <div class="grup-form"><label class="label-form" for="trx-kdrek">Kode Rekening</label><input type="text" id="trx-kdrek" class="input-teks" value="${esc(t?t.KodeRekening:'')}"></div>
+        <div class="grup-form"><label class="label-form" for="trx-nmrek">Nama Rekening</label><input type="text" id="trx-nmrek" class="input-teks" value="${esc(t?t.NamaRekening:'')}"></div>
+        <div class="grup-form"><label class="label-form" for="trx-jenis">Jenis Transaksi</label><select id="trx-jenis" class="select-opsi"><option value="Keluar" ${!t||t.JenisTransaksi==='Keluar'?'selected':''}>Keluar</option><option value="Masuk" ${t&&t.JenisTransaksi==='Masuk'?'selected':''}>Masuk</option></select></div>
+        <div class="grup-form"><label class="label-form" for="trx-belanja">Jenis Belanja</label><select id="trx-belanja" class="select-opsi">${opsiSistem.jenisBelanja.map(o=>`<option value="${esc(o)}" ${t&&t.JenisBelanja===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
+        <div class="grup-form"><label class="label-form" for="trx-snp">Standar SNP</label><select id="trx-snp" class="select-opsi">${opsiSistem.standarSNP.map(o=>`<option value="${esc(o)}" ${t&&t.StandarSNP===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
+        <div class="grup-form"><label class="label-form" for="trx-kas">Sumber Kas</label><select id="trx-kas" class="select-opsi">${opsiSistem.sumberKas.map(o=>`<option value="${esc(o)}" ${t&&t.SumberKas===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
+        <div class="grup-form"><label class="label-form" for="trx-nom">Nominal (Rp)</label><input type="number" id="trx-nom" class="input-teks" min="0" value="${t?t.Nominal:0}" required></div>
+      </div>
+      <div class="grup-form"><label class="label-form" for="trx-uraian">Uraian</label><input type="text" id="trx-uraian" class="input-teks" value="${esc(t?t.Uraian:'')}" required></div>
+      <div class="grup-form"><label class="label-form" for="trx-ket">Keterangan</label><input type="text" id="trx-ket" class="input-teks" value="${esc(t?t.Keterangan:'')}"></div>`;
+      bukaModal(id?'Ubah Transaksi':'Tambah Transaksi', html, `<button type="button" class="tombol tombol-sekunder" onclick="tutupModal()">Batal</button><button type="button" class="tombol tombol-utama" onclick="simpanTransaksi('${esc(id||'')}', this)">Simpan</button>`);
+    }
+    async function simpanTransaksi(id, btn) {
+      const payload = { Tanggal:$('trx-tgl').value, NoBukti:$('trx-bukti').value, KodeKegiatan:$('trx-keg').value, KodeRekening:$('trx-kdrek').value, NamaRekening:$('trx-nmrek').value, Uraian:$('trx-uraian').value, JenisTransaksi:$('trx-jenis').value, JenisBelanja:$('trx-belanja').value, StandarSNP:$('trx-snp').value, SumberKas:$('trx-kas').value, Nominal:Number($('trx-nom').value||0), Keterangan:$('trx-ket').value };
+      const res = await denganLoading(btn, 'Menyimpan...', () => id ? panggil('ubahTransaksi', token, id, payload) : panggil('tambahTransaksi', token, payload));
+      if (!res) return;
+      if (id) { const idx = dataTransaksi.findIndex(x => x.ID === id); if (idx !== -1) dataTransaksi[idx] = res; } else dataTransaksi.unshift(res);
+      tutupModal(); renderTabelTransaksi(); updateBadgeSidebar();
+      Object.keys(sudahDimuat).forEach(k => { if (k !== 'm2' && k !== 'm4') sudahDimuat[k] = false; });
+      tampilkanToast('Transaksi berhasil disimpan.', 'sukses');
+    }
+    function konfirmasiHapusTransaksi(id) {
+      bukaModal('Hapus Transaksi', '<p>Yakin ingin menghapus transaksi ini?</p>', `<button type="button" class="tombol tombol-sekunder" onclick="tutupModal()">Batal</button><button type="button" class="tombol tombol-bahaya" onclick="eksekusiHapusTransaksi('${esc(id)}', this)">Hapus</button>`);
+    }
+    async function eksekusiHapusTransaksi(id, btn) {
+      const ok = await denganLoading(btn, 'Menghapus...', () => panggil('hapusTransaksi', token, id));
+      if (!ok) return;
+      dataTransaksi = dataTransaksi.filter(x => x.ID !== id); tutupModal(); renderTabelTransaksi(); updateBadgeSidebar();
+      Object.keys(sudahDimuat).forEach(k => { if (k !== 'm2' && k !== 'm4') sudahDimuat[k] = false; });
+      tampilkanToast('Transaksi dihapus.', 'sukses');
+    }
+
+    // ===== BLOK: SCRIPT_LAPORAN_M5_TO_M10 =====
+    async function muatLaporanBku() {
+      const d = await panggil('ambilLaporanBku', token, tahunAktif, $('filter-bku-bulan').value); if (!d) return;
+      dataBkuTerakhir = d; sudahDimuat.m5 = true;
+      $('kop-bku').innerHTML = `<h3>BUKU KAS UMUM (BKU) - TAHUN ${d.tahun}</h3><div>${esc(d.identitas.NamaSekolah||'')} | NPSN: ${esc(d.identitas.NPSN||'-')}</div>`;
+      $('ttd-bku').innerHTML = `<div><div>Mengetahui,</div><div>Kepala Sekolah</div><br><br><div class="tebal">${esc(d.identitas.NamaKepsek||'..................')}</div><div>NIP. ${esc(d.identitas.NIPKepsek||'-')}</div></div><div><div>${esc(d.identitas.KabupatenKota||'')}, ${esc(hariIniServer)}</div><div>Bendahara BOSP</div><br><br><div class="tebal">${esc(d.identitas.NamaBendahara||'..................')}</div><div>NIP. ${esc(d.identitas.NIPBendahara||'-')}</div></div>`;
+      $('ringkasan-bku').innerHTML = `<div class="kartu"><div class="kartu-kpi-label">Saldo Awal Periode</div><div class="kartu-kpi-nilai angka">${rp(d.saldoAwal)}</div></div><div class="kartu"><div class="kartu-kpi-label">Total Masuk / Keluar</div><div class="angka"><b>${rp(d.totalMasuk)}</b> / ${rp(d.totalKeluar)}</div></div><div class="kartu"><div class="kartu-kpi-label">Saldo Akhir</div><div class="kartu-kpi-nilai angka">${rp(d.saldoAkhir)}</div></div>`;
+      $('tbody-bku').innerHTML = d.baris.length === 0 ? '<tr><td colspan="7" class="tabel-kosong">Belum ada transaksi.</td></tr>' : d.baris.map(r => `<tr><td data-label="Tanggal">${esc(r.Tanggal)}</td><td data-label="Kode Rek.">${esc(r.KodeRekening)}</td><td data-label="No. Bukti">${esc(r.NoBukti)}</td><td data-label="Uraian">${esc(r.Uraian)}</td><td data-label="Penerimaan" class="teks-kanan angka">${r.Penerimaan?rp(r.Penerimaan):'-'}</td><td data-label="Pengeluaran" class="teks-kanan angka">${r.Pengeluaran?rp(r.Pengeluaran):'-'}</td><td data-label="Saldo" class="teks-kanan angka tebal">${rp(r.Saldo)}</td></tr>`).join('');
+    }
+    function eksporCsvBku() { if (!dataBkuTerakhir) return; unduhCsv('laporan-bku-'+tahunAktif+'.csv', ['Tanggal','KodeRekening','NoBukti','Uraian','Penerimaan','Pengeluaran','Saldo'], dataBkuTerakhir.baris.map(r=>[r.Tanggal,r.KodeRekening,r.NoBukti,r.Uraian,r.Penerimaan,r.Pengeluaran,r.Saldo])); }
+    function ubahTabPembantu(kas, btn) { tabPembantu = kas; btn.parentNode.querySelectorAll('.tab-tombol').forEach(b=>b.classList.remove('aktif')); btn.classList.add('aktif'); muatBukuPembantu(); }
+    async function muatBukuPembantu() {
+      const d = await panggil('ambilBukuPembantu', token, tahunAktif, $('filter-pembantu-bulan').value, tabPembantu); if (!d) return; sudahDimuat.m6 = true;
+      $('tbody-pembantu').innerHTML = d.baris.length === 0 ? `<tr><td colspan="7" class="tabel-kosong">Belum ada mutasi kas ${esc(tabPembantu)}.</td></tr>` : d.baris.map(r => `<tr><td data-label="Tanggal">${esc(r.Tanggal)}</td><td data-label="Kode Rek.">${esc(r.KodeRekening)}</td><td data-label="No. Bukti">${esc(r.NoBukti)}</td><td data-label="Uraian">${esc(r.Uraian)}</td><td data-label="Masuk" class="teks-kanan angka">${r.Penerimaan?rp(r.Penerimaan):'-'}</td><td data-label="Keluar" class="teks-kanan angka">${r.Pengeluaran?rp(r.Pengeluaran):'-'}</td><td data-label="Saldo" class="teks-kanan angka tebal">${rp(r.Saldo)}</td></tr>`).join('');
+    }
+    async function muatRekapPenerimaan() {
+      const d = await panggil('ambilRekapPenerimaan', token, tahunAktif); if (!d) return; sudahDimuat.m7 = true;
+      $('ringkasan-penerimaan').innerHTML = `<div class="kartu"><div class="kartu-kpi-label">Saldo Awal</div><div class="kartu-kpi-nilai angka">${rp(d.saldoAwal)}</div></div><div class="kartu"><div class="kartu-kpi-label">Total Penerimaan</div><div class="kartu-kpi-nilai angka">${rp(d.totalMasuk)}</div></div><div class="kartu"><div class="kartu-kpi-label">Total Tersedia</div><div class="kartu-kpi-nilai angka">${rp(d.totalKeseluruhan)}</div></div>`;
+      $('tbody-rekap-penerimaan').innerHTML = d.perBulan.length === 0 ? '<tr><td colspan="3" class="tabel-kosong">Belum ada penerimaan.</td></tr>' : d.perBulan.map(b => `<tr><td data-label="Bulan">${esc(b.bulan)}</td><td data-label="Jumlah Transaksi">${b.jumlah}</td><td data-label="Total Penerimaan" class="teks-kanan angka tebal">${rp(b.total)}</td></tr>`).join('');
+    }
+    async function muatRekapRekening() {
+      const d = await panggil('ambilRekapRekening', token, tahunAktif); if (!d) return; sudahDimuat.m8 = true;
+      $('tbody-rekap-rekening').innerHTML = d.baris.length === 0 ? '<tr><td colspan="5" class="tabel-kosong">Belum ada realisasi belanja.</td></tr>' : d.baris.map(r => `<tr><td data-label="Kode Rekening">${esc(r.KodeRekening)}</td><td data-label="Nama Rekening">${esc(r.NamaRekening)}</td><td data-label="Jenis Belanja">${esc(r.JenisBelanja)}</td><td data-label="Transaksi" class="teks-tengah">${r.JumlahTransaksi}</td><td data-label="Total Realisasi" class="teks-kanan angka tebal">${rp(r.TotalRealisasi)}</td></tr>`).join('');
+    }
+    async function muatRekapSNP() {
+      const d = await panggil('ambilRekapSNP', token, tahunAktif); if (!d) return; sudahDimuat.m9 = true;
+      $('tbody-rekap-snp').innerHTML = d.baris.map(r => `<tr><td data-label="Standar SNP" class="tebal">${esc(r.StandarSNP)}</td><td data-label="Barang & Jasa" class="teks-kanan angka">${rp(r.BarangJasa)}</td><td data-label="Honorarium" class="teks-kanan angka">${rp(r.Honorarium)}</td><td data-label="Belanja Modal" class="teks-kanan angka">${rp(r.BelanjaModal)}</td><td data-label="Lainnya" class="teks-kanan angka">${rp(r.Lainnya)}</td><td data-label="Total" class="teks-kanan angka tebal">${rp(r.Total)}</td></tr>`).join('');
+    }
+    async function muatRkas() {
+      const d = await panggil('ambilRkasRealisasi', token, tahunAktif); if (!d) return; dataRkas = d.baris || []; sudahDimuat.m10 = true;
+      $('ringkasan-rkas').innerHTML = `<div class="kartu"><div class="kartu-kpi-label">Total Pagu RKAS</div><div class="kartu-kpi-nilai angka">${rp(d.totalPagu)}</div></div><div class="kartu"><div class="kartu-kpi-label">Total Realisasi</div><div class="kartu-kpi-nilai angka">${rp(d.totalRealisasi)}</div><div class="kartu-kpi-sub">Serapan: ${d.persenTotal}%</div></div><div class="kartu"><div class="kartu-kpi-label">Sisa Anggaran</div><div class="kartu-kpi-nilai angka">${rp(d.totalSisa)}</div></div>`;
+      $('tbody-rkas').innerHTML = dataRkas.length === 0 ? '<tr><td colspan="8" class="tabel-kosong">Belum ada pagu RKAS.</td></tr>' : dataRkas.map(r => `<tr><td data-label="Kode Rek.">${esc(r.KodeRekening)}</td><td data-label="Nama Rekening">${esc(r.NamaRekening)}</td><td data-label="Standar SNP">${esc(r.StandarSNP)}</td><td data-label="Pagu" class="teks-kanan angka">${rp(r.PaguAnggaran)}</td><td data-label="Realisasi" class="teks-kanan angka">${rp(r.Realisasi)}</td><td data-label="Sisa" class="teks-kanan angka">${rp(r.SisaAnggaran)}</td><td data-label="Serapan" class="teks-kanan angka tebal">${r.PersenSerapan}%</td><td data-label="Aksi" class="aksi-baris"><button type="button" class="tombol tombol-sekunder tombol-kecil" onclick="bukaModalRkas('${esc(r.ID)}')">Ubah</button><button type="button" class="tombol tombol-bahaya tombol-kecil" onclick="konfirmasiHapusRkas('${esc(r.ID)}')">Hapus</button></td></tr>`).join('');
+    }
+    function bukaModalRkas(id) {
+      const r = id ? dataRkas.find(x => x.ID === id) : null;
+      const html = `<div class="grid-form-2"><div class="grup-form"><label class="label-form" for="rkas-tahun">Tahun</label><input type="number" id="rkas-tahun" class="input-teks" value="${r?r.TahunAnggaran:tahunAktif}" required></div><div class="grup-form"><label class="label-form" for="rkas-kode">Kode Rekening</label><input type="text" id="rkas-kode" class="input-teks" value="${esc(r?r.KodeRekening:'')}" required></div><div class="grup-form"><label class="label-form" for="rkas-nama">Nama Rekening</label><input type="text" id="rkas-nama" class="input-teks" value="${esc(r?r.NamaRekening:'')}" required></div><div class="grup-form"><label class="label-form" for="rkas-belanja">Jenis Belanja</label><select id="rkas-belanja" class="select-opsi">${opsiSistem.jenisBelanjaRkas.map(o=>`<option value="${esc(o)}" ${r&&r.JenisBelanja===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div><div class="grup-form"><label class="label-form" for="rkas-snp">Standar SNP</label><select id="rkas-snp" class="select-opsi">${opsiSistem.standarSNP.map(o=>`<option value="${esc(o)}" ${r&&r.StandarSNP===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div><div class="grup-form"><label class="label-form" for="rkas-pagu">Pagu (Rp)</label><input type="number" id="rkas-pagu" class="input-teks" min="0" value="${r?r.PaguAnggaran:0}" required></div></div><div class="grup-form"><label class="label-form" for="rkas-ket">Keterangan</label><input type="text" id="rkas-ket" class="input-teks" value="${esc(r?r.Keterangan:'')}"></div>`;
+      bukaModal(id?'Ubah Pagu RKAS':'Tambah Pagu RKAS', html, `<button type="button" class="tombol tombol-sekunder" onclick="tutupModal()">Batal</button><button type="button" class="tombol tombol-utama" onclick="simpanRkas('${esc(id||'')}', this)">Simpan</button>`);
+    }
+    async function simpanRkas(id, btn) {
+      const payload = { TahunAnggaran:Number($('rkas-tahun').value), KodeRekening:$('rkas-kode').value, NamaRekening:$('rkas-nama').value, JenisBelanja:$('rkas-belanja').value, StandarSNP:$('rkas-snp').value, PaguAnggaran:Number($('rkas-pagu').value||0), Keterangan:$('rkas-ket').value };
+      const res = await denganLoading(btn, 'Menyimpan...', () => id ? panggil('ubahRkas', token, id, payload) : panggil('tambahRkas', token, payload));
+      if (!res) return; tutupModal(); await muatRkas(); tampilkanToast('Pagu RKAS berhasil disimpan.', 'sukses');
+    }
+    function konfirmasiHapusRkas(id) { bukaModal('Hapus Pagu RKAS', '<p>Yakin ingin menghapus pagu rekening ini?</p>', `<button type="button" class="tombol tombol-sekunder" onclick="tutupModal()">Batal</button><button type="button" class="tombol tombol-bahaya" onclick="eksekusiHapusRkas('${esc(id)}', this)">Hapus</button>`); }
+    async function eksekusiHapusRkas(id, btn) { const ok = await denganLoading(btn, 'Menghapus...', () => panggil('hapusRkas', token, id)); if (!ok) return; tutupModal(); await muatRkas(); tampilkanToast('Pagu RKAS dihapus.', 'sukses'); }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try { const simpan = sessionStorage.getItem(KUNCI_TOKEN); if (simpan) { token = simpan; inisialisasiAplikasi(); } } catch (e) {}
+    });
+    // ===== AKHIR BLOK: SCRIPT_CORE =====
+  </script>
+</body>
+</html>
